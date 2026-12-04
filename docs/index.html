@@ -365,17 +365,14 @@ body{background:linear-gradient(180deg,#2b1d13,#120b07)!important;font-family:Nu
 window.__boot=()=>{
 'use strict';
 /* ===== НАСТРОЙКИ ПРОЕКТА ===== */
-const API_URL="https://p2h.onrender.com";   // сюда адрес сервера с Render, например 'https://fonk-petukh.onrender.com' (без / в конце). Пусто = демо-режим
+const API_URL='';   // сюда адрес сервера с Render, например 'https://fonk-petukh.onrender.com' (без / в конце). Пусто = демо-режим
 const TG=window.Telegram&&window.Telegram.WebApp;
 if(TG){try{TG.ready();TG.expand();TG.setHeaderColor&&TG.setHeaderColor('#1c130d');TG.setBackgroundColor&&TG.setBackgroundColor('#120b07');TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}catch(e){}}
 const tgUser=(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user)||null,initData=(TG&&TG.initData)||'';
 let lastHap=0;const hap=k=>{try{TG&&TG.HapticFeedback&&TG.HapticFeedback.impactOccurred(k)}catch(e){}},hapN=k=>{try{TG&&TG.HapticFeedback&&TG.HapticFeedback.notificationOccurred(k)}catch(e){}},hapT=c=>{const n=Date.now();if(n-lastHap>90){lastHap=n;hap(c?'medium':'light')}};
 const $=q=>document.querySelector(q);
 
-// iOS Safari: block double-tap gesture zoom; leave pinch zoom and scrolling alone.
-let lastTouchEnd=0;
-document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTouchEnd<=300)e.preventDefault();lastTouchEnd=now},{passive:false});
-document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+// Double-tap zoom is already off via CSS touch-action; never preventDefault on touchend/click or fast taps get swallowed.
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 
 const SHOP=[
@@ -530,12 +527,11 @@ else if(k=='err'){tone(120,'sawtooth',t,.18,.15,60)}
 else if(k=='pl'||k=='coin'){[523,659,784,1046].forEach((f,i)=>tone(f,k=='pl'?'tri':'square',t+i*.05,.2,.12))}
 else if(k=='bear'){tone(90,'sawtooth',t,.35,.25,50);tone(700,'square',t+.1,.1,.08)}
 else if(k=='rok'){noise(t,.7,.4,300,'lowpass',4000)}
-else if(k=='adi'){noise(t,.25,.4,500,'bandpass',6000);tone(80,'sine',t,.2,.8,40);say('Адидас!')}
+else if(k=='adi'){noise(t,.25,.4,500,'bandpass',6000);tone(80,'sine',t,.2,.8,40)}
 else if(k=='gold'){[784,988,1175,1568].forEach((f,i)=>tone(f,'sine',t+i*.07,.3,.18))}
 else if(k=='ach'){[523,659,784,1046,1319].forEach((f,i)=>tone(f,'tri',t+i*.08,.3,.2))}
-else if(k=='skin'){[392,523,659,784].forEach((f,i)=>tone(f,'sawtooth',t+i*.09,.25,.1));say('Ништяк!')}
+else if(k=='skin'){[392,523,659,784].forEach((f,i)=>tone(f,'sawtooth',t+i*.09,.25,.1))}
 else if(k=='reb'){noise(t,1.2,.5,200,'lowpass',5000);tone(110,'sawtooth',t,1.2,.3,880)}else if(k=='hit'){tone(220,'square',t,.08,.2,60);noise(t,.06,.3,2000,'bandpass')}else if(k=='dmg'){tone(100,'sawtooth',t,.2,.3,40)}else if(k=='blk'){tone(900,'square',t,.06,.15);noise(t,.05,.2,4000,'highpass')}else if(k=='ult'){tone(60,'sine',t,.9,1,28);noise(t,.5,.5,200,'lowpass',6000)}else if(k=='horn'){[466,587,698].forEach(f=>tone(f,'sawtooth',t,.5,.1))}else if(k=='boss'){tone(400,'sawtooth',t,.5,.2,900);tone(900,'sawtooth',t+.5,.5,.2,400)}else if(k=='win'){[466,587,698].forEach(f=>tone(f,'sawtooth',t,.5,.1));[523,659,784,1046].forEach((f,i)=>tone(f,'tri',t+.3+i*.08,.3,.2))}else if(k=='lose'){tone(330,'sawtooth',t,.35,.2,250);tone(250,'sawtooth',t+.35,.35,.2,200);tone(200,'sawtooth',t+.7,.7,.2,100)}else if(k=='bruh'){tone(150,'sawtooth',t,.35,.3,70);tone(110,'square',t+.12,.3,.2,60)}else if(k=='cow'){tone(562,'square',t,.2,.2);tone(845,'square',t,.2,.2)}else if(k=='heal'){[392,523,659,880].forEach((f,i)=>tone(f,'sine',t+i*.06,.25,.15))}else if(k=='jump'){tone(300,'square',t,.12,.12,700)}else if(k=='egg'){tone(880,'sine',t,.1,.15,1320)}}
-function say(x,p,r){try{if(!s.sfx)return;const u=new SpeechSynthesisUtterance(x);u.lang='ru-RU';u.pitch=p||.2;u.rate=r||.8;const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^ru/i.test(v.lang));const vv=vs.find(v=>/Milena|Yuri|Google|Enhanced|Premium|Siri/i.test(v.name))||vs[0];if(vv)u.voice=vv;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 /* ===== FX ===== */
 function fx(txt,x,y,c){const e=document.createElement('div');e.className='fx'+(c?' c':'');e.textContent=txt;e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),950)}
 function seed(x,y){const e=document.createElement('div');e.className='sp';e.textContent='🌻';e.style.left=x+'px';e.style.top=y+'px';const a=Math.random()*6.28,d=70+Math.random()*100;e.style.setProperty('--dx',Math.cos(a)*d+'px');e.style.setProperty('--dy',Math.sin(a)*d+'px');document.body.appendChild(e);setTimeout(()=>e.remove(),800)}
@@ -546,10 +542,10 @@ function addSem(n){s.sem+=n;s.tot+=n;s.run+=n}
 const cmbMul=()=>1+Math.min(combo,P.cmb)/P.cmb*2;
 function tap(e){au();startMus();updateMusicButton();const now=Date.now();combo=Math.min(P.cmb,combo+1);lastTap=now;
 let p=P.tap*cmbMul(),crit=Math.random()<P.cr;if(crit)p*=5;p=Math.max(1,Math.floor(p));
-addSem(p);s.taps++;gainXP(1);sfx(crit?'crit':'tap');hapT(crit);if(crit&&Math.random()<.3){playMeme(Math.random()*MEM.length|0)}
+addSem(p);s.taps++;gainXP(1);sfx(crit?'crit':'tap');hapT(crit);
 const r=$('#rw');r.classList.remove('tap');void r.offsetWidth;r.classList.add('tap');
 let x,y;if(e&&e.clientX!==undefined){x=e.clientX;y=e.clientY}else{const b=r.getBoundingClientRect();x=b.left+b.width/2;y=b.top+b.height/2}
-fx((crit?MP[Math.random()*MP.length|0]+' ':'+')+fmt(p),x+(Math.random()-.5)*40,y-20,crit);
+fx((crit?'КРИТ! ':'+')+fmt(p),x+(Math.random()-.5)*40,y-20,crit);
 for(let i=0;i<(crit?6:Math.min(3,1+(p/50|0)));i++)seed(x,y);
 shake(crit?8:3);
 $('#hint').textContent=['ТАПАЙ БРАТАН!','ХАРАШО!','ВО!','НИШТЯК!','ЖМИ!','ОГОНЬ!','ЧЁТКО!','ДАВАЙ!'][Math.random()*8|0];
@@ -667,7 +663,7 @@ else if(tab=='skin')h='<div class="grid">'+SK.map(k=>{const own=s.sk[k.id];retur
 else if(tab=='ward')h='<div class="pad"><b>👕 Гардероб · экипировка</b><small>Покупай вещи и надевай их. Бонусы складываются с бонусами скина.</small><div class="grid" style="padding:0">'+GEAR.map(g=>card(s.gear[g.id]?'equip':'gear',g.id,g.i,g.n,g.slot+' · '+g.d,s.gear[g.id]?(s.equipped[g.slot]==g.id?'✔ Надето':'Надеть'):'Купить',s.gear[g.id]?null:g.c,s.equipped[g.slot]==g.id?'eq':'')).join('')+'</div></div>';
 else if(tab=='inv'){const owned=GEAR.filter(g=>s.gear[g.id]);h='<div class="pad"><b>🎒 Инвентарь</b><small>Предметов одежды: '+owned.length+' / '+GEAR.length+'</small>'+(owned.length?owned.map(g=>'<div class="gear-slot"><span class="ico">'+g.i+'</span><div style="flex:1"><b>'+g.n+'</b><small>'+g.slot+' · '+g.d+(s.equipped[g.slot]==g.id?' · Сейчас надето':'')+'</small></div><button class="btn '+(s.equipped[g.slot]==g.id?'off':'')+'" data-a="equip" data-id="'+g.id+'">'+(s.equipped[g.slot]==g.id?'Снять':'Надеть')+'</button></div>').join(''):'<small>Пока пусто. Загляни в гардероб.</small>')+'</div>'}
 else if(tab=='level'){const need=xpNeed(s.level);h='<div class="pad"><b>📈 Уровень игрока</b><div class="xp-head"><span>Уровень '+s.level+'</span><span>'+fmt(s.xp)+' / '+fmt(need)+' XP</span></div><div class="xp-track"><div class="xp-fill" style="width:'+Math.min(100,s.xp/need*100)+'%"></div></div><p>За каждый новый уровень ты получаешь '+fmt((s.level+1)*100)+' семечек. Опыт начисляется за тапы и победы на арене.</p><div class="gear-slot"><span class="ico">🎁</span><div><b>Следующая награда</b><small>Уровень '+(s.level+1)+' · '+fmt((s.level+1)*100)+' семечек</small></div></div><div class="gear-slot"><span class="ico">👊</span><div><b>Всего тапов</b><small>'+fmt(s.taps)+'</small></div></div></div>'}
-else if(tab=='ar')h=arHTML();else if(tab=='bg')h=bgHTML();else if(tab=='lbAll'||tab=='lbClick'||tab=='lbArena')h=lbHTML();else if(tab=='jump'||tab=='egg')h=mgHTML(tab);else if(tab=='memes')h=memesHTML();else if(tab=='ach')h='<div class="grid">'+AC_.map(a=>card('','',s.ach[a.id]?'🏆':'🔒',a.n,a.d,'+2% ко всему','','ach '+(s.ach[a.id]?'ok':''))).join('')+'</div>';
+else if(tab=='ar')h=arHTML();else if(tab=='bg')h=bgHTML();else if(tab=='lbAll'||tab=='lbClick'||tab=='lbArena')h=lbHTML();else if(tab=='jump'||tab=='egg')h=mgHTML(tab);else if(tab=='ach')h='<div class="grid">'+AC_.map(a=>card('','',s.ach[a.id]?'🏆':'🔒',a.n,a.d,'+2% ко всему','','ach '+(s.ach[a.id]?'ok':''))).join('')+'</div>';
 else{const g=eggGain();
 h=`<div class="pad"><b>🎵 Музыка</b><div class="row">${Object.keys(TR).map(k=>`<button class="btn ${s.track==k?'':'off'}" data-a="track" data-id="${k}">${TR[k].n}</button>`).join('')}</div>
 <b>🔊 Громкость музыки</b><input type="range" id="vol" min="0" max="1" step=".05" value="${s.vol}">
@@ -682,7 +678,7 @@ function ui(){const need=xpNeed(s.level);$('#playerLevel').textContent='УРОВ
 $('#cb').style.width=combo/P.cmb*100+'%';$('#ct').textContent='КОМБО x'+cmbMul().toFixed(1)}
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}};
 $('#panel').addEventListener('input',e=>{if(e.target.id=='vol'){s.vol=+e.target.value;vol();save()}});
-$('#panel').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,c=b.dataset.cost!=null?+b.dataset.cost:0;if(a=='heal30'||a=='healall'){healAct(a);return}if(a=='mgstart'){mgStart();return}if(a=='fxb'){sfx(id);return}if(['fight','farm','atk','blk','ult','spur','next'].includes(a)){arAct(a);return}
+$('#panel').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,c=b.dataset.cost!=null?+b.dataset.cost:0;if(a=='heal30'||a=='healall'){healAct(a);return}if(a=='mgstart'){mgStart();return}if(['fight','farm','atk','blk','ult','spur','next'].includes(a)){arAct(a);return}
 const pay=()=>{if(s.sem<c){sfx('err');shake(5);return false}s.sem-=c;return true};
 if(a=='buy'){const i=SHOP.find(q=>q.id==id);let q=buyQ=='max'?1e4:+buyQ,n=0;while(n<q){const c3=cost(i);if(s.sem<c3)break;s.sem-=c3;s.items[id]=(s.items[id]||0)+1;n++}if(!n){sfx('err');shake(5);return}sfx(i.k)}else if(a=='bq'){buyQ=id=='max'?'max':+id}
 else if(a=='upg'){if(!pay())return;s.upg[id]=1;sfx('coin')}
@@ -690,14 +686,12 @@ else if(a=='skin'){if(s.sk[id])s.skin=id;else{if(!pay())return;s.sk[id]=1;s.skin
 else if(a=='gear'){const g=GEAR.find(q=>q.id==id);if(!g||s.gear[id])return;if(!pay())return;s.gear[id]=1;s.equipped[g.slot]=id;sfx('coin');skinApply()}
 else if(a=='equip'){const g=GEAR.find(q=>q.id==id);if(!g||!s.gear[id])return;if(s.equipped[g.slot]===id)delete s.equipped[g.slot];else s.equipped[g.slot]=id;sfx('pl');skinApply()}
 else if(a=='unequip'){const g=GEAR.find(q=>q.id==id);if(!g||s.equipped[g.slot]!==id)return;delete s.equipped[g.slot];sfx('pl');skinApply()}
-else if(a=='lbsel'){lbSel[tab]=id}else if(a=='lbref'){lbCache={}}else if(a=='lbanon'){lbAnon=!lbAnon;if(API_URL&&initData)api('/api/profile',{method:'POST',body:JSON.stringify({anon:lbAnon})}).then(()=>{lbCache={};if(tab.startsWith('lb'))lbLoad()})}else if(a=='boost'){const b=BST.find(q=>q.id==id);if(!b)return;const c2=boostCost(b);if(s.sem<c2){sfx('err');shake(5);toast('Не хватает семечек');return}s.sem-=c2;const nw=Date.now();s.boosts[id]=Math.min(nw+1800e3,Math.max(nw,s.boosts[id]||0)+b.dur*1000);sfx('skin');toast(b.i+' '+b.d+' на '+mmss(b.dur)+'!')}else if(a=='bg'){if(s.bgs[id])s.bg=id;else{const b2=BGS.find(q=>q.id==id);if(!b2||!pay())return;s.bgs[id]=1;s.bg=id}sfx('skin');applyBg()}else if(a=='hu'){const u=HU.find(q=>q.id==id),c2=huc(u);if(s.ar.fe<c2){sfx('err');return}s.ar.fe-=c2;s.ar.up[id]=hl(id)+1;sfx('pl')}else if(a=='mem'){playMeme(+id)}else if(a=='track'){s.track=id;s.mOff=id=='off';stopMus();startMus(true);updateMusicButton()}
+else if(a=='lbsel'){lbSel[tab]=id}else if(a=='lbref'){lbCache={}}else if(a=='lbanon'){lbAnon=!lbAnon;if(API_URL&&initData)api('/api/profile',{method:'POST',body:JSON.stringify({anon:lbAnon})}).then(()=>{lbCache={};if(tab.startsWith('lb'))lbLoad()})}else if(a=='boost'){const b=BST.find(q=>q.id==id);if(!b)return;const c2=boostCost(b);if(s.sem<c2){sfx('err');shake(5);toast('Не хватает семечек');return}s.sem-=c2;const nw=Date.now();s.boosts[id]=Math.min(nw+1800e3,Math.max(nw,s.boosts[id]||0)+b.dur*1000);sfx('skin');toast(b.i+' '+b.d+' на '+mmss(b.dur)+'!')}else if(a=='bg'){if(s.bgs[id])s.bg=id;else{const b2=BGS.find(q=>q.id==id);if(!b2||!pay())return;s.bgs[id]=1;s.bg=id}sfx('skin');applyBg()}else if(a=='hu'){const u=HU.find(q=>q.id==id),c2=huc(u);if(s.ar.fe<c2){sfx('err');return}s.ar.fe-=c2;s.ar.up[id]=hl(id)+1;sfx('pl')}else if(a=='track'){s.track=id;s.mOff=id=='off';stopMus();startMus(true);updateMusicButton()}
 else if(a=='music'){if(mus){stopMus();$('#musicState').textContent='МУЗЫКА ВЫКЛЮЧЕНА';$('#musicToggle').textContent='♫ ВКЛЮЧИТЬ ФОНК'}else{if(s.track==='off')s.track='phonk';startMus();$('#musicState').textContent='ИГРАЕТ: '+TR[s.track].n.toUpperCase();$('#musicToggle').textContent='Ⅱ ПАУЗА'}save()}
 else if(a=='sfx'){s.sfx=!s.sfx;vol()}
 else if(a=='reb'){const g=eggGain();if(g<1){sfx('err');return}s.eggs+=g;s.reb++;s.sem=0;s.run=0;s.items={};s.upg={};combo=0;sfx('reb');toast('🥚 +'+g+' яиц! Новый забег!')}
 calc();render();ui();save()};
 /* ===== ARENA ===== */
-const MEM=[['🚗 Можно?','Можно, а зачем?',.2,.9],['🤪 Пепе','Фа ватафа пепе шнейне',.4,1],['6️⃣7️⃣ Сикс','Шесть, семь!',.3,1],['🐯 Муся','Муся, это ты?',.8,.9],['🏢 ЖКХ','ЖКХ, вы че творите?',.3,1],['🕺 Филяй','Филяй, филяй',.5,1.1],['🛍 Лук','Шопинг, модный лук',1.4,1.1],['🤫 Тихо','Тихо, не спеша, без суеты',.1,.7],['🐶 Могну','Я тебя могну',.2,.8],['🦉 Сова','Сова на скакалке',.6,1]];
-const MP=['МОЖНО!','ПЕПЕ!','СИКС-СЕВЕН!','ШНЕЙНЕ!','ФА!','ТИХО!','МОДНЫЙ ЛУК!','ЖКХ!'];
 const HU=[{id:'atk',n:'Клюв',i:'🗡',d:'+3 к атаке',b:10,m:1.32},{id:'hp',n:'Жирность',i:'❤️',d:'+30 здоровья',b:10,m:1.32},{id:'def',n:'Броня',i:'🛡',d:'-4% урона',b:15,m:1.4},{id:'crt',n:'Крит',i:'💥',d:'+2% шанс крита',b:20,m:1.45},{id:'spd',n:'Шпоры',i:'⚡',d:'Клюв быстрее',b:25,m:1.45},{id:'ult',n:'Фонк-заряд',i:'🔊',d:'Ульта быстрее',b:30,m:1.45}];
 const EN=[['🐓','Петух-гопник'],['🐓','Петух в Адидасе'],['🐓','Петух-качок'],['🐓','Петух-рэпер'],['🐓','Молодой задиристый петух'],['🐓','Чёрный петух с района'],['🐓','Петух-боксёр'],['🐓','Рыжий охранник'],['🐓','Петух-бизнесмен'],['🐓','Главный на районе']];
 const BO=[['🐓','Босс Авторитет'],['🐓','Босс Главарь Адидаса'],['🐓','Босс Петух-олигарх'],['🐓','Босс Пернатый качок'],['🐓','Король курятника']];
@@ -709,14 +703,14 @@ let flog='',flogT=0;const callout=m=>{flog=m;flogT=Date.now()};
 function foeXY(){const e=document.querySelector('.bt-foe')||$('#battle3d');const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.3]}
 function arAct(a){au();const H=hero(),n=Date.now()/1000;
 if(a=='next'){F=null;return}
-if(a=='fight'||a=='farm'){if(F&&!F.over)return;if(hurtLeft()>0){toast('🤕 Петух ранен! Подлечи его');sfx('err');return}const L=a=='farm'?Math.max(1,s.ar.lv-1):s.ar.lv,E=enemy(L);F={E,L,hp:E.mhp,php:H.hp,pm:H.hp,ult:0,blk:0,ca:0,cb:0,cs:0,n:0,et:E.iv+.7,tl:E.b?30:0,over:0};sfx(E.b?'boss':'horn');if(E.b)say('Тихо, не спеша, без суеты',.1,.7);callout(E.b?'👑 БОСС! У тебя 30 секунд':'⚔ БОЙ!');return}
+if(a=='fight'||a=='farm'){if(F&&!F.over)return;if(hurtLeft()>0){toast('🤕 Петух ранен! Подлечи его');sfx('err');return}const L=a=='farm'?Math.max(1,s.ar.lv-1):s.ar.lv,E=enemy(L);F={E,L,hp:E.mhp,php:H.hp,pm:H.hp,ult:0,blk:0,ca:0,cb:0,cs:0,n:0,et:E.iv+.7,tl:E.b?30:0,over:0};sfx(E.b?'boss':'horn');if(E.b)callout(E.b?'👑 БОСС! У тебя 30 секунд':'⚔ БОЙ!');return}
 if(!F||F.over)return;
 if(a=='atk'){if(n<F.ca)return;F.ca=n+H.cd;let d=H.atk*(.9+Math.random()*.2),c=Math.random()<H.cr;if(c)d*=2.5;d=Math.floor(d);F.hp-=d;if(window.triggerBattleHit)window.triggerBattleHit('enemy');F.ult=Math.min(100,F.ult+10+hl('ult')*2);sfx(c?'crit':'hit');const p=foeXY();fx((c?'КРИТ ':'-')+fmt(d),p[0],p[1],c)}
 if(a=='spur'){if(n<F.cs)return;F.cs=n+4;const d=Math.floor(H.atk*3.2*(.9+Math.random()*.2));F.hp-=d;F.ult=Math.min(100,F.ult+15);sfx('crit');if(window.triggerBattleHit)window.triggerBattleHit('enemy');shake(7);const p=foeXY();fx('ШПОРА -'+fmt(d),p[0],p[1],1)}
 if(a=='blk'){if(n<F.cb)return;F.cb=n+3;F.blk=n+.9;sfx('blk');callout('🛡 Блок!')}
-if(a=='ult'){if(F.ult<100)return;F.ult=0;const d=Math.floor(H.atk*8);F.hp-=d;F.php=Math.min(F.pm,F.php+F.pm*.3);sfx('ult');say('Сикс, семь!',.3,1);shake(12);if(window.triggerBattleHit)window.triggerBattleHit('enemy');callout('🔊 ФОНК-УЛЬТА! -'+fmt(d))}
+if(a=='ult'){if(F.ult<100)return;F.ult=0;const d=Math.floor(H.atk*8);F.hp-=d;F.php=Math.min(F.pm,F.php+F.pm*.3);sfx('ult');shake(12);if(window.triggerBattleHit)window.triggerBattleHit('enemy');callout('🔊 ФОНК-УЛЬТА! -'+fmt(d))}
 chk()}
-function chk(){if(F.over)return;if(F.hp<=0){const l=F.L,fe=Math.ceil(5*Math.pow(1.15,l))*(F.E.b?3:1),adv=l==s.ar.lv,k=adv?1:.5,sm=Math.floor((P.tap*10*l+P.auto*20)*k),f2=Math.ceil(fe*k),xp=15+F.L*2;s.ar.fe+=f2;s.ar.wins=(s.ar.wins||0)+1;addSem(sm);gainXP(xp);if(adv)s.ar.lv++;F.over=1;F.win=1;F.res={fe:f2,sm,xp,adv};sfx('win');hapN('success');if(F.E.b){say('Респект!',.5,.9);toast('👑 Босс повержен!')}calc();save()}else if(F.php<=0||(F.tl&&F.tl<=0)){F.over=1;F.win=0;F.res={time:F.php>0};sfx('lose');hapN('error');healStart()}}
+function chk(){if(F.over)return;if(F.hp<=0){const l=F.L,fe=Math.ceil(5*Math.pow(1.15,l))*(F.E.b?3:1),adv=l==s.ar.lv,k=adv?1:.5,sm=Math.floor((P.tap*10*l+P.auto*20)*k),f2=Math.ceil(fe*k),xp=15+F.L*2;s.ar.fe+=f2;s.ar.wins=(s.ar.wins||0)+1;addSem(sm);gainXP(xp);if(adv)s.ar.lv++;F.over=1;F.win=1;F.res={fe:f2,sm,xp,adv};sfx('win');hapN('success');if(F.E.b){toast('👑 Босс повержен!')}calc();save()}else if(F.php<=0||(F.tl&&F.tl<=0)){F.over=1;F.win=0;F.res={time:F.php>0};sfx('lose');hapN('error');healStart()}}
 function arTick(dt){if(!F||F.over)return;const H=hero(),n=Date.now()/1000;F.et-=dt;if(F.tl)F.tl-=dt;
 if(F.et<=.8&&F.n%4==3&&!F.warn){F.warn=1;callout('⚠ ЗАМАХ! Жми БЛОК!');sfx('boss')}
 if(F.et<=0){F.et=F.E.iv;const heavy=F.n%4==3;F.n++;F.warn=0;let d=F.E.atk*(.85+Math.random()*.3)*(1-H.df)*(F.hp<F.E.mhp*.3?1.3:1);if(heavy)d*=2.2;
@@ -743,8 +737,8 @@ const rb=$('#resbox');if(ph=='result'){const k=F.win+'|'+F.L;if(rb._k!==k){rb._k
 paintBattle(E);applyKO();healUI();}
 
 function phonk(x,b,t){if(x==0||x==6||x==10){tone(150,'sine',t,.14,.8,40,mg);tone(ROOT[b]/2,'sine',t,.55,.8,ROOT[b]/4,mg)}if(x==4||x==12)noise(t,.12,.4,1800,'bandpass',0,mg);if(x%2==0||x%4==3)noise(t,.03,.08,9000,'highpass',0,mg);if([0,3,6,10,11,14].includes(x)){tone(562,'square',t,.12,.08,0,mg);tone(845,'square',t,.12,.08,0,mg)}if(x==0||x==8)tone(fq(CH[b][3]+12),'sawtooth',t,.35,.08,0,mg)}
-/* ===== v10: NAV, BACKGROUNDS, HEAL, MINI-GAMES, MEME SOUNDS ===== */
-const GROUPS={game:{n:'Игра',i:'🐓',t:[]},shop:{n:'Магазин',i:'🛒',t:[['shop','Предметы'],['upg','Бусты'],['skin','Скины'],['ward','Одежда'],['bg','Фоны']]},arena:{n:'Арена',i:'⚔️',t:[['ar','Бои'],['jump','Прыжки'],['egg','Яйца']]},top:{n:'Топ',i:'🏆',t:[['lbAll','Общий'],['lbClick','Тапалка'],['lbArena','Арена']]},me:{n:'Профиль',i:'👤',t:[['level','Уровень'],['inv','Инвентарь'],['ach','Ачивки'],['memes','Мемы'],['set','Настройки']]}};
+/* ===== v10: NAV, BACKGROUNDS, HEAL, MINI-GAMES ===== */
+const GROUPS={game:{n:'Игра',i:'🐓',t:[]},shop:{n:'Магазин',i:'🛒',t:[['shop','Предметы'],['upg','Бусты'],['skin','Скины'],['ward','Одежда'],['bg','Фоны']]},arena:{n:'Арена',i:'⚔️',t:[['ar','Бои'],['jump','Прыжки'],['egg','Яйца']]},top:{n:'Топ',i:'🏆',t:[['lbAll','Общий'],['lbClick','Тапалка'],['lbArena','Арена']]},me:{n:'Профиль',i:'👤',t:[['level','Уровень'],['inv','Инвентарь'],['ach','Ачивки'],['set','Настройки']]}};
 let grp='game';
 function chrome(){const G=GROUPS[grp];$('#home').style.display=grp=='game'?'':'none';$('#topbar').style.display=grp=='game'?'none':'flex';$('#tabs').style.display=G.t.length?'flex':'none';$('#panel').style.display=G.t.length?'':'none';
 $('#tabs').innerHTML=G.t.map(t=>`<button class="tab ${t[0]==tab?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('');
@@ -774,10 +768,6 @@ let koWho=null,youStageV=0,foeStageV=0;
 function headPct(st,fl){let hx=200,hy=72,hr=40;if(st<5){const g=GEO[st];hx=g.hx;hy=g.hy;hr=g.hr}return[(fl?440-hx:hx)/4.4,(hy-hr*1.9)/3.65]}
 function applyKO(){const who=(F&&F.over&&F.win)?'foe':((hurtLeft()>0&&(!F||F.over))?'you':null);[['you',youStageV,1],['foe',foeStageV,0]].forEach(([k,st,fl])=>{const el=document.querySelector('.bt-'+k);if(!el)return;const on=who==k;el.classList.toggle('ko',on);let sd=el.querySelector('.stars');if(on&&!sd){const p=headPct(st,fl);sd=document.createElement('div');sd.className='stars';sd.style.left=p[0]+'%';sd.style.top=Math.max(0,p[1])+'%';sd.innerHTML='<i>⭐</i><i>💫</i><i>⭐</i>';el.appendChild(sd)}if(!on&&sd)sd.remove()})}
 function healUI(){const l=hurtLeft()/1000,b=$('#healBox');if(!b)return;b.style.display=l>0?'block':'none';const kt=$('#koT');if(kt)kt.textContent=l>0?'🤕 '+mmss(l):'';if(l>0){$('#healT').textContent='🤕 Петух ранен. До выздоровления: '+mmss(l);$('#h30').textContent='⏩ −1 мин · 🌻 '+fmt(healCost(Math.min(60,l)));$('#hall').textContent='💊 Вылечить сейчас · 🌻 '+fmt(healCost(l))}}
-/* meme sounds: TTS + user-uploaded originals */
-const FXB=[['💥 Вайн-бум','ult'],['📯 Эйрхорн','horn'],['😐 Брух','bruh'],['🎺 Тромбон','lose'],['🔔 Коубелл','cow'],['🎉 Победа','win'],['🚨 Сирена','boss']];
-function playMeme(i){const m=MEM[i];sfx('cow');say(m[1],m[2],m[3])}
-function memesHTML(){return `<div class="pad"><b>🎤 Мем-фразы</b><small>Озвучка берёт лучший русский голос твоего телефона.</small><div class="grid" style="padding:0">${MEM.map((m,i)=>`<button class="card" style="min-height:0" data-a="mem" data-id="${i}"><b>${m[0]}</b><small>${m[1]}</small></button>`).join('')}</div><b>🔊 Звуки</b><div class="row">${FXB.map(f=>`<button class="btn" data-a="fxb" data-id="${f[1]}">${f[0]}</button>`).join('')}</div></div>`}
 /* mini-games */
 let mgRun=0;
 function heroImg(){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(birdSvg(s.skin,new Set(Object.values(s.equipped||{})),'mg','x',false,stageOf(s.level)).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="440" height="365" '));return im}
