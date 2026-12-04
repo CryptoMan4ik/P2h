@@ -365,7 +365,7 @@ body{background:linear-gradient(180deg,#2b1d13,#120b07)!important;font-family:Nu
 window.__boot=()=>{
 'use strict';
 /* ===== НАСТРОЙКИ ПРОЕКТА ===== */
-const API_URL='https://p2h.onrender.com/';   // сюда адрес сервера с Render, например 'https://fonk-petukh.onrender.com' (без / в конце). Пусто = демо-режим
+const API_URL='https://p2h.onrender.com';   // сюда адрес сервера с Render, например 'https://fonk-petukh.onrender.com' (без / в конце). Пусто = демо-режим
 const TG=window.Telegram&&window.Telegram.WebApp;
 if(TG){try{TG.ready();TG.expand();TG.setHeaderColor&&TG.setHeaderColor('#1c130d');TG.setBackgroundColor&&TG.setBackgroundColor('#120b07');TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}catch(e){}}
 const tgUser=(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user)||null,initData=(TG&&TG.initData)||'';
