@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""Читает игру (HTML) и выгружает экономику в economy.json для сервера.
+Запускать после каждого изменения цен/скинов/одежды:  python3 export_economy.py ../petukh_v9_svg.html"""
+import re,json,sys
+src=sys.argv[1] if len(sys.argv)>1 else '../index.html'
+t=open(src,encoding='utf-8').read()
+def arr(name):
+    i=t.index('const %s=['%name);j=t.index('];',i);return t[i:j]
+items=[]
+for m in re.finditer(r"\{id:'(\w+)',n:'[^']*',i:'[^']*',d:'[^']*',b:([\d.e+]+),m:([\d.]+),t:'(\w+)',v:([\d.e+]+),k:'\w+'\}",arr('SHOP')):
+    items.append({'id':m[1],'b':float(m[2]),'m':float(m[3]),'t':m[4],'v':float(m[5])})
+skins=[{'id':m[1],'c':float(m[2]),'b':float(m[3])} for m in re.finditer(r"\{id:'(\w+)',n:'[^']*',e:'[^']*',h:'[^']*',c:([\d.e+]+),b:([\d.]+)\}",arr('SK'))]
+gear=[{'id':m[1],'slot':m[2],'c':float(m[3]),'b':float(m[4])} for m in re.finditer(r"\{id:'(\w+)',n:'[^']*',i:'[^']*',slot:'([^']*)',c:([\d.e+]+),b:([\d.]+),d:'[^']*'\}",arr('GEAR'))]
+assert len(items)>=10 and len(skins)>=10 and len(gear)>=10,(len(items),len(skins),len(gear))
+json.dump({'items':items,'skins':skins,'gear':gear},open('economy.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
+print('items',len(items),'skins',len(skins),'gear',len(gear))
