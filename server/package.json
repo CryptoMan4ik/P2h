@@ -1,0 +1,14 @@
+{
+  "name": "fonk-petukh-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Сервер таблицы лидеров для Telegram Mini App «Фонк-петух»",
+  "main": "server.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node selftest.js",
+    "economy": "python3 export_economy.py ../docs/index.html"
+  },
+  "dependencies": { "pg": "^8.13.0" }
+}
