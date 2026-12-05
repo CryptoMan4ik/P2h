@@ -384,107 +384,93 @@ const $=q=>document.querySelector(q);
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 
 const SHOP=[
-{id:'bal',n:'Балалайка',i:'🎸',d:'+1 к тапу',b:12,m:1.17,t:'c',v:1,k:'pl'},
-{id:'adi',n:'Адидас',i:'👟',d:'+8% к тапу',b:360,m:1.182,t:'cm',v:0.08,k:'adi'},
-{id:'vod',n:'Водка',i:'🍾',d:'+10 к тапу',b:11000,m:1.194,t:'c',v:10,k:'pl'},
-{id:'prot',n:'Протеин',i:'💪',d:'+6% к тапу',b:40000,m:1.2,t:'cm',v:0.06,k:'coin'},
-{id:'ak',n:'Калаш',i:'🔫',d:'+150 к тапу',b:330000,m:1.206,t:'c',v:150,k:'pl'},
-{id:'fist',n:'Кулак-молот',i:'👊',d:'+75 к тапу',b:8000000,m:1.21,t:'c',v:75,k:'pl'},
-{id:'gym',n:'Качалка',i:'🏋️',d:'+8% к тапу',b:25000000,m:1.215,t:'cm',v:0.075,k:'coin'},
-{id:'hamm',n:'Кувалда района',i:'🔨',d:'+2K к тапу',b:200000000,m:1.22,t:'c',v:2000,k:'pl'},
-{id:'pick',n:'Золотая кирка',i:'⛏️',d:'+35K к тапу',b:4500000000,m:1.23,t:'c',v:35000,k:'coin'},
-{id:'cyb',n:'Кибер-перчатка',i:'🦾',d:'+10% к тапу',b:5000000000,m:1.23,t:'cm',v:0.1,k:'ult'},
-{id:'tesla',n:'Катушка Теслы',i:'⚡',d:'+600K к тапу',b:90000000000,m:1.24,t:'c',v:600000,k:'rok'},
-{id:'laser',n:'Лазерный клюв',i:'🔆',d:'+8.5M к тапу',b:1800000000000,m:1.25,t:'c',v:8500000,k:'rok'},
-{id:'quasar',n:'Квантовый клюв',i:'🌌',d:'+150M к тапу',b:40000000000000,m:1.26,t:'c',v:150000000,k:'ult'},
-{id:'bear',n:'Медведь',i:'🐻',d:'+1 семок/сек',b:66,m:1.176,t:'a',v:1,k:'bear'},
-{id:'mat',n:'Матрёшка',i:'🪆',d:'+8 семок/сек',b:2000,m:1.188,t:'a',v:8,k:'coin'},
-{id:'gr',n:'Бабка',i:'👵',d:'+115 семок/сек',b:60000,m:1.2,t:'a',v:115,k:'coin'},
-{id:'lada',n:'Лада Приора',i:'🚗',d:'+1.6K семок/сек',b:1800000,m:1.212,t:'a',v:1650,k:'bear'},
-{id:'gop',n:'Гопники',i:'🧢',d:'+24K семок/сек',b:55000000,m:1.224,t:'a',v:24500,k:'adi'},
-{id:'rok',n:'Ракета',i:'🚀',d:'+90K семок/сек',b:300000000,m:1.23,t:'a',v:90000,k:'rok'},
-{id:'zav',n:'Завод семечек',i:'🏭',d:'+355K семок/сек',b:1700000000,m:1.236,t:'a',v:355000,k:'rok'},
-{id:'lbb',n:'Лабубу',i:'🧌',d:'+1.4M семок/сек',b:9200000000,m:1.242,t:'a',v:1350000,k:'ult'},
-{id:'tank',n:'Трактор «Кировец»',i:'🚜',d:'+19M семок/сек',b:280000000000,m:1.254,t:'a',v:19500000,k:'bear'},
-{id:'sat',n:'Спутник',i:'🛰️',d:'+70M семок/сек',b:1500000000000,m:1.26,t:'a',v:70000000,k:'rok'},
-{id:'ufo',n:'НЛО-курятник',i:'🛸',d:'+275M семок/сек',b:8400000000000,m:1.266,t:'a',v:275000000,k:'ult'},
-{id:'tm',n:'Машина времени',i:'⏳',d:'+1.1B семок/сек',b:46000000000000,m:1.272,t:'a',v:1050000000,k:'ult'},
-{id:'bot',n:'Робот-бот',i:'🤖',d:'+8% ко всему',b:10000000,m:1.218,t:'m',v:0.08,k:'coin'},
-{id:'col',n:'Фонк-колонка',i:'🔊',d:'+9% ко всему',b:51000000000,m:1.248,t:'m',v:0.09,k:'ult'}];
-const UPG=[
-{id:'u1',n:'Мозоли на пальцах',i:'🖐',d:'Тап x2',c:500,t:'cx',v:2},
-{id:'u2',n:'Семечковая ферма',i:'🌾',d:'Авто x2',c:2500,t:'ax',v:2},
-{id:'u3',n:'Счастливый глаз',i:'🍀',d:'+5% шанс крита',c:10000,t:'cr',v:.05},
-{id:'u4',n:'Золотой нюх',i:'👃',d:'Золотые семки вдвое чаще',c:20000,t:'gd',v:2},
-{id:'u5',n:'Энергетик',i:'🥤',d:'Комбо до 50',c:50000,t:'cb',v:20},
-{id:'u6',n:'Двойные тапы',i:'✌️',d:'Тап x2',c:2e5,t:'cx',v:2},
-{id:'u7',n:'Колхоз',i:'🚜',d:'Авто x3',c:1e6,t:'ax',v:3},
-{id:'u8',n:'Лицензия на крит',i:'🎯',d:'+10% шанс крита',c:5e6,t:'cr',v:.1},
-{id:'u9',n:'Стальные пальцы',i:'🦾',d:'Тап x2',c:5e7,t:'cx',v:2},
-{id:'u12',n:'Фонк-энергетик',i:'⚡',d:'Комбо до 80',c:1e8,t:'cb',v:30},
-{id:'u11',n:'Снайпер-клюв',i:'🎯',d:'+10% шанс крита',c:2e8,t:'cr',v:.1},
-{id:'u13',n:'Агрохолдинг',i:'🏭',d:'Авто x2',c:3e8,t:'ax',v:2},
-{id:'u10',n:'Нейро-тап',i:'🧠',d:'Тап x3',c:2e9,t:'cx',v:3}];
+{id:'bal',n:'Балалайка',i:'🎸',d:'+1 к тапу',b:12,m:1.13,t:'c',v:1,k:'pl'},
+{id:'adi',n:'Адидас',i:'👟',d:'+8% к тапу',b:660,m:1.17,t:'cm',v:0.08,k:'adi'},
+{id:'vod',n:'Водка',i:'🍾',d:'+5 к тапу',b:37000,m:1.2,t:'c',v:5,k:'pl'},
+{id:'prot',n:'Протеин',i:'💪',d:'+6% к тапу',b:150000,m:1.22,t:'cm',v:0.06,k:'coin'},
+{id:'ak',n:'Калаш',i:'🔫',d:'+46 к тапу',b:1400000,m:1.25,t:'c',v:46,k:'pl'},
+{id:'fist',n:'Кулак-молот',i:'👊',d:'+400 к тапу',b:40000000,m:1.29,t:'c',v:400,k:'pl'},
+{id:'gym',n:'Качалка',i:'🏋️',d:'+7.5% к тапу',b:130000000,m:1.32,t:'cm',v:0.075,k:'coin'},
+{id:'hamm',n:'Кувалда района',i:'🔨',d:'+3.6K к тапу',b:1200000000,m:1.36,t:'c',v:3600,k:'pl'},
+{id:'pick',n:'Золотая кирка',i:'⛏️',d:'+30K к тапу',b:32000000000,m:1.41,t:'c',v:30000,k:'coin'},
+{id:'cyb',n:'Кибер-перчатка',i:'🦾',d:'+10% к тапу',b:36000000000,m:1.42,t:'cm',v:0.1,k:'ult'},
+{id:'tesla',n:'Катушка Теслы',i:'⚡',d:'+230K к тапу',b:770000000000,m:1.48,t:'c',v:230000,k:'rok'},
+{id:'laser',n:'Лазерный клюв',i:'🔆',d:'+1.7M к тапу',b:18000000000000,m:1.53,t:'c',v:1700000,k:'rok'},
+{id:'quasar',n:'Квантовый клюв',i:'🌌',d:'+14M к тапу',b:490000000000000,m:1.56,t:'c',v:14000000,k:'ult'},
+{id:'bear',n:'Медведь',i:'🐻',d:'+1 семок/сек',b:89,m:1.15,t:'a',v:1,k:'bear'},
+{id:'mat',n:'Матрёшка',i:'🪆',d:'+10 семок/сек',b:5000,m:1.18,t:'a',v:10,k:'coin'},
+{id:'gr',n:'Бабка',i:'👵',d:'+120 семок/сек',b:220000,m:1.24,t:'a',v:120,k:'coin'},
+{id:'lada',n:'Лада Приора',i:'🚗',d:'+1.2K семок/сек',b:8200000,m:1.27,t:'a',v:1200,k:'bear'},
+{id:'gop',n:'Гопники',i:'🧢',d:'+12K семок/сек',b:310000000,m:1.34,t:'a',v:12000,k:'adi'},
+{id:'rok',n:'Ракета',i:'🚀',d:'+39K семок/сек',b:1800000000,m:1.37,t:'a',v:39000,k:'rok'},
+{id:'zav',n:'Завод семечек',i:'🏭',d:'+130K семок/сек',b:12000000000,m:1.39,t:'a',v:130000,k:'rok'},
+{id:'lbb',n:'Лабубу',i:'🧌',d:'+400K семок/сек',b:69000000000,m:1.44,t:'a',v:400000,k:'ult'},
+{id:'tank',n:'Трактор «Кировец»',i:'🚜',d:'+4M семок/сек',b:2600000000000,m:1.49,t:'a',v:4000000,k:'bear'},
+{id:'sat',n:'Спутник',i:'🛰️',d:'+13M семок/сек',b:15000000000000,m:1.51,t:'a',v:13000000,k:'rok'},
+{id:'ufo',n:'НЛО-курятник',i:'🛸',d:'+40M семок/сек',b:93000000000000,m:1.54,t:'a',v:40000000,k:'ult'},
+{id:'tm',n:'Машина времени',i:'⏳',d:'+130M семок/сек',b:570000000000000,m:1.58,t:'a',v:130000000,k:'ult'},
+{id:'bot',n:'Робот-бот',i:'🤖',d:'+8% ко всему',b:50000000,m:1.3,t:'m',v:0.08,k:'coin'},
+{id:'col',n:'Фонк-колонка',i:'🔊',d:'+9% ко всему',b:420000000000,m:1.46,t:'m',v:0.09,k:'ult'}];
 /* пассив: что происходит, пока тебя нет. rate = доля дохода в сек, cap = сколько часов копится, tap = автотапы в простое */
 const PAS=[
-{id:'rate',n:'Эффективность простоя',i:'📈',max:15,c0:5000,cm:2.9,d:'+5% к доходу, пока тебя нет'},
-{id:'cap',n:'Вместимость фермы',i:'🕓',max:10,c0:4000,cm:4,d:'+2 часа накопления'},
-{id:'tap',n:'Ночной тапальщик',i:'👆',max:10,c0:20000,cm:3.6,d:'+0.1 тапа в секунду в простое'}];
+{id:'rate',n:'Эффективность простоя',i:'📈',max:10,cs:[5000,70000,1000000,14000000,200000000,2800000000,40000000000,560000000000,7800000000000,110000000000000],d:'+5% к доходу, пока тебя нет'},
+{id:'cap',n:'Вместимость фермы',i:'🕓',max:9,cs:[20000,320000,5000000,82000000,1300000000,21000000000,340000000000,5400000000000,86000000000000],d:'+2 часа накопления'},
+{id:'tap',n:'Ночной тапальщик',i:'👆',max:5,cs:[5000000,280000000,16000000000,880000000000,49000000000000],d:'+0.1 тапа в секунду в простое'}];
 
 const SK=[
 {id:'def',n:'Белый классик',e:'🐓',h:'',c:0,b:0},
-{id:'tur',n:'Рыжий задира',e:'🐓',h:'',c:30000,b:0.03},
-{id:'sunny',n:'Солнечный',e:'🐓',h:'',c:80000,b:0.07},
-{id:'duck',n:'Золотые крылья',e:'🐓',h:'',c:200000,b:0.11},
-{id:'cherry',n:'Вишнёвый',e:'🐓',h:'',c:500000,b:0.15},
-{id:'mint',n:'Мятный',e:'🐓',h:'',c:3100000,b:0.19},
-{id:'bar',n:'Чёрный блеск',e:'🐓',h:'',c:5800000,b:0.23},
-{id:'choco',n:'Шоколадный',e:'🐓',h:'',c:9500000,b:0.27},
-{id:'ocean',n:'Океанский',e:'🐓',h:'',c:14000000,b:0.31},
-{id:'eag',n:'Медный шамо',e:'🐓',h:'',c:19000000,b:0.35},
-{id:'ice',n:'Ледяной',e:'🐓',h:'',c:26000000,b:0.39},
-{id:'ali',n:'Изумруд',e:'🐓',h:'',c:39000000,b:0.43},
-{id:'sakura',n:'Сакура',e:'🐓',h:'',c:63000000,b:0.47},
-{id:'toxic',n:'Токсичный',e:'🐓',h:'',c:97000000,b:0.51},
-{id:'dino',n:'Серебряные крылья',e:'🐓',h:'',c:190000000,b:0.55},
-{id:'lava',n:'Лава',e:'🐓',h:'',c:390000000,b:0.59},
-{id:'lab',n:'Розовый шёлк',e:'🐓',h:'',c:950000000,b:0.63},
-{id:'obsid',n:'Обсидиан',e:'🐓',h:'',c:2400000000,b:0.67},
-{id:'dra',n:'Огненный',e:'🐓',h:'',c:7800000000,b:0.71},
-{id:'rainbow',n:'Радужный',e:'🐓',h:'',c:19000000000,b:0.75},
-{id:'galaxy',n:'Галактика',e:'🐓',h:'',c:38000000000,b:0.79},
-{id:'sig',n:'Король: золото',e:'🐓',h:'',c:120000000000,b:0.83},
-{id:'neon',n:'Неон-фонк',e:'🐓',h:'',c:400000000000,b:0.87},
-{id:'gold',n:'Чистое золото',e:'🐓',h:'',c:1500000000000,b:0.91},
-{id:'cyber',n:'Киберпетух',e:'🐓',h:'',c:6400000000000,b:0.95}];
+{id:'tur',n:'Рыжий задира',e:'🐓',h:'',c:110000,b:0.03},
+{id:'sunny',n:'Солнечный',e:'🐓',h:'',c:300000,b:0.07},
+{id:'duck',n:'Золотые крылья',e:'🐓',h:'',c:800000,b:0.11},
+{id:'cherry',n:'Вишнёвый',e:'🐓',h:'',c:2100000,b:0.15},
+{id:'mint',n:'Мятный',e:'🐓',h:'',c:15000000,b:0.19},
+{id:'bar',n:'Чёрный блеск',e:'🐓',h:'',c:28000000,b:0.23},
+{id:'choco',n:'Шоколадный',e:'🐓',h:'',c:48000000,b:0.27},
+{id:'ocean',n:'Океанский',e:'🐓',h:'',c:72000000,b:0.31},
+{id:'eag',n:'Медный шамо',e:'🐓',h:'',c:99000000,b:0.35},
+{id:'ice',n:'Ледяной',e:'🐓',h:'',c:140000000,b:0.39},
+{id:'ali',n:'Изумруд',e:'🐓',h:'',c:210000000,b:0.43},
+{id:'sakura',n:'Сакура',e:'🐓',h:'',c:350000000,b:0.47},
+{id:'toxic',n:'Токсичный',e:'🐓',h:'',c:560000000,b:0.51},
+{id:'dino',n:'Серебряные крылья',e:'🐓',h:'',c:1100000000,b:0.55},
+{id:'lava',n:'Лава',e:'🐓',h:'',c:2400000000,b:0.59},
+{id:'lab',n:'Розовый шёлк',e:'🐓',h:'',c:6200000000,b:0.63},
+{id:'obsid',n:'Обсидиан',e:'🐓',h:'',c:17000000000,b:0.67},
+{id:'dra',n:'Огненный',e:'🐓',h:'',c:58000000000,b:0.71},
+{id:'rainbow',n:'Радужный',e:'🐓',h:'',c:150000000000,b:0.75},
+{id:'galaxy',n:'Галактика',e:'🐓',h:'',c:310000000000,b:0.79},
+{id:'sig',n:'Король: золото',e:'🐓',h:'',c:1000000000000,b:0.83},
+{id:'neon',n:'Неон-фонк',e:'🐓',h:'',c:3700000000000,b:0.87},
+{id:'gold',n:'Чистое золото',e:'🐓',h:'',c:15000000000000,b:0.91},
+{id:'cyber',n:'Киберпетух',e:'🐓',h:'',c:70000000000000,b:0.95}];
 
 const GEAR=[
-{id:'cap',n:'Кепка «Район»',i:'🧢',slot:'Голова',c:1500,b:0.01,d:'+1% ко всему'},
-{id:'scarf',n:'Шарф «Спартак»',i:'🧣',slot:'Шея',c:4000,b:0.02,d:'+2% ко всему'},
-{id:'bandana',n:'Бандана',i:'🏴',slot:'Голова',c:10000,b:0.02,d:'+2% ко всему'},
-{id:'chain',n:'Золотая цепь',i:'📿',slot:'Шея',c:25000,b:0.02,d:'+2% ко всему'},
-{id:'tracksuit',n:'Костюм «Три полоски»',i:'🥋',slot:'Тело',c:60000,b:0.03,d:'+3% ко всему'},
-{id:'sneakers',n:'Кроссовки «Буст»',i:'👟',slot:'Обувь',c:150000,b:0.03,d:'+3% ко всему'},
-{id:'ushanka',n:'Ушанка',i:'🪖',slot:'Шапка',c:1100000,b:0.03,d:'+3% ко всему'},
-{id:'shades',n:'Тёмные очки',i:'😎',slot:'Аксессуар',c:2100000,b:0.04,d:'+4% ко всему'},
-{id:'hoodie',n:'Худи «Район»',i:'🧥',slot:'Тело',c:3700000,b:0.04,d:'+4% ко всему'},
-{id:'phones',n:'Наушники-фонк',i:'🎧',slot:'Уши',c:5800000,b:0.05,d:'+5% ко всему'},
-{id:'boots',n:'Берцы',i:'🥾',slot:'Обувь',c:8400000,b:0.05,d:'+5% ко всему'},
-{id:'glasses',n:'Пиксельные очки',i:'🕶️',slot:'Аксессуар',c:11000000,b:0.05,d:'+5% ко всему'},
-{id:'bow',n:'Бабочка',i:'🎀',slot:'Шея',c:16000000,b:0.06,d:'+6% ко всему'},
-{id:'tophat',n:'Цилиндр',i:'🎩',slot:'Голова',c:24000000,b:0.06,d:'+6% ко всему'},
-{id:'monocle',n:'Монокль',i:'🧐',slot:'Аксессуар',c:38000000,b:0.06,d:'+6% ко всему'},
-{id:'tux',n:'Фрак авторитета',i:'🤵',slot:'Тело',c:64000000,b:0.07,d:'+7% ко всему'},
-{id:'medal',n:'Медаль чемпиона',i:'🥇',slot:'Шея',c:140000000,b:0.07,d:'+7% ко всему'},
-{id:'helmet',n:'Боевой шлем',i:'⛑️',slot:'Голова',c:270000000,b:0.07,d:'+7% ко всему'},
-{id:'eyepatch',n:'Повязка бойца',i:'🏴‍☠️',slot:'Аксессуар',c:760000000,b:0.08,d:'+8% ко всему'},
-{id:'armor',n:'Бронежилет авторитета',i:'🦺',slot:'Тело',c:2000000000,b:0.08,d:'+8% ко всему'},
-{id:'goldkicks',n:'Золотые кроссы',i:'✨',slot:'Обувь',c:6500000000,b:0.08,d:'+8% ко всему'},
-{id:'crown',n:'Корона курятника',i:'👑',slot:'Голова',c:13000000000,b:0.09,d:'+9% ко всему'},
-{id:'wings',n:'Крылья ангела',i:'🪽',slot:'Спина',c:32000000000,b:0.09,d:'+9% ко всему'},
-{id:'cape',n:'Плащ чемпиона',i:'🦸',slot:'Спина',c:93000000000,b:0.09,d:'+9% ко всему'},
-{id:'jetpack',n:'Реактивный ранец',i:'🚀',slot:'Спина',c:360000000000,b:0.1,d:'+10% ко всему'},
-{id:'goldarmor',n:'Золотой доспех',i:'🛡️',slot:'Тело',c:1500000000000,b:0.1,d:'+10% ко всему'}];
+{id:'cap',n:'Кепка «Район»',i:'🧢',slot:'Голова',c:3500,b:0.01,d:'+1% ко всему'},
+{id:'scarf',n:'Шарф «Спартак»',i:'🧣',slot:'Шея',c:11000,b:0.02,d:'+2% ко всему'},
+{id:'bandana',n:'Бандана',i:'🏴',slot:'Голова',c:33000,b:0.02,d:'+2% ко всему'},
+{id:'chain',n:'Золотая цепь',i:'📿',slot:'Шея',c:89000,b:0.02,d:'+2% ко всему'},
+{id:'tracksuit',n:'Костюм «Три полоски»',i:'🥋',slot:'Тело',c:220000,b:0.03,d:'+3% ко всему'},
+{id:'sneakers',n:'Кроссовки «Буст»',i:'👟',slot:'Обувь',c:590000,b:0.03,d:'+3% ко всему'},
+{id:'ushanka',n:'Ушанка',i:'🪖',slot:'Шапка',c:4900000,b:0.03,d:'+3% ко всему'},
+{id:'shades',n:'Тёмные очки',i:'😎',slot:'Аксессуар',c:9700000,b:0.04,d:'+4% ко всему'},
+{id:'hoodie',n:'Худи «Район»',i:'🧥',slot:'Тело',c:18000000,b:0.04,d:'+4% ко всему'},
+{id:'phones',n:'Наушники-фонк',i:'🎧',slot:'Уши',c:28000000,b:0.05,d:'+5% ко всему'},
+{id:'boots',n:'Берцы',i:'🥾',slot:'Обувь',c:42000000,b:0.05,d:'+5% ко всему'},
+{id:'glasses',n:'Пиксельные очки',i:'🕶️',slot:'Аксессуар',c:56000000,b:0.05,d:'+5% ко всему'},
+{id:'bow',n:'Бабочка',i:'🎀',slot:'Шея',c:83000000,b:0.06,d:'+6% ко всему'},
+{id:'tophat',n:'Цилиндр',i:'🎩',slot:'Голова',c:130000000,b:0.06,d:'+6% ко всему'},
+{id:'monocle',n:'Монокль',i:'🧐',slot:'Аксессуар',c:210000000,b:0.06,d:'+6% ко всему'},
+{id:'tux',n:'Фрак авторитета',i:'🤵',slot:'Тело',c:360000000,b:0.07,d:'+7% ко всему'},
+{id:'medal',n:'Медаль чемпиона',i:'🥇',slot:'Шея',c:820000000,b:0.07,d:'+7% ко всему'},
+{id:'helmet',n:'Боевой шлем',i:'⛑️',slot:'Голова',c:1600000000,b:0.07,d:'+7% ко всему'},
+{id:'eyepatch',n:'Повязка бойца',i:'🏴‍☠️',slot:'Аксессуар',c:4900000000,b:0.08,d:'+8% ко всему'},
+{id:'armor',n:'Бронежилет авторитета',i:'🦺',slot:'Тело',c:14000000000,b:0.08,d:'+8% ко всему'},
+{id:'goldkicks',n:'Золотые кроссы',i:'✨',slot:'Обувь',c:48000000000,b:0.08,d:'+8% ко всему'},
+{id:'crown',n:'Корона курятника',i:'👑',slot:'Голова',c:99000000000,b:0.09,d:'+9% ко всему'},
+{id:'wings',n:'Крылья ангела',i:'🪽',slot:'Спина',c:260000000000,b:0.09,d:'+9% ко всему'},
+{id:'cape',n:'Плащ чемпиона',i:'🦸',slot:'Спина',c:800000000000,b:0.09,d:'+9% ко всему'},
+{id:'jetpack',n:'Реактивный ранец',i:'🚀',slot:'Спина',c:3300000000000,b:0.1,d:'+10% ко всему'},
+{id:'goldarmor',n:'Золотой доспех',i:'🛡️',slot:'Тело',c:15000000000000,b:0.1,d:'+10% ко всему'}];
 const TR={phonk:{n:'Фонк · коубелл',bpm:132,w:'phonk'},hard:{n:'Хардбас · пианино',bpm:160,w:'tri'},rave:{n:'Рейв-гоп',bpm:175,w:'sawtooth'},off:{n:'Тишина',bpm:0}};
 const AC_=[
 {id:'a1',n:'Первый тап',d:'100 тапов',f:s=>s.taps>=100},
@@ -496,14 +482,17 @@ const AC_=[
 {id:'a7',n:'Модник',d:'Купить 3 скина',f:s=>Object.keys(s.sk).length>=4},
 {id:'a8',n:'Адидасный',d:'10 уровень Адидаса',f:s=>(s.items.adi||0)>=10},
 {id:'a9',n:'Феникс',d:'Первое перерождение',f:s=>s.reb>=1},{id:'c1',n:'Коллекционер',d:'10 скинов',f:s=>Object.keys(s.sk).length>=10},{id:'c2',n:'Стилист',d:'10 вещей одежды',f:s=>Object.keys(s.gear).length>=10},{id:'c3',n:'Хозяин курятника',d:'10 видов предметов в магазине',f:s=>Object.keys(s.items).filter(k=>s.items[k]>0).length>=10},{id:'b1',n:'Боец',d:'Дойти до 6 уровня арены',f:s=>s.ar.lv>=6},{id:'b2',n:'Убийца боссов',d:'Дойти до 11 уровня арены',f:s=>s.ar.lv>=11}];
-const defaults={ar:{lv:1,fe:0,up:{},hurt:0},daily:{d:'',st:0},bg:'farm',bgs:{farm:1},boosts:{},pas:{},ludo:{net:0,peak:0,games:0,wins:0,big:0},sem:0,tot:0,run:0,taps:0,gold:0,items:{},upg:{},sk:{def:1},skin:'def',eggs:0,reb:0,ach:{},track:'phonk',vol:.7,sfx:true,last:Date.now(),level:1,xp:0,gear:{},equipped:{}};
+const EGGB=.5,RB0=1e12,ECO_V=3;
+const defaults={ar:{lv:1,fe:0,up:{},hurt:0},daily:{d:'',st:0},bg:'farm',bgs:{farm:1},boosts:{},pas:{},ludo:{net:0,peak:0,games:0,wins:0,big:0,pend:0},sem:0,ev:0,tot:0,run:0,taps:0,gold:0,items:{},sk:{def:1},skin:'def',eggs:0,reb:0,ach:{},track:'phonk',vol:.7,sfx:true,last:Date.now(),level:1,xp:0,gear:{},equipped:{}};
 let s={...defaults};
 try{const raw=localStorage.getItem('petukh_v2');if(raw){const saved=JSON.parse(raw);if(saved&&typeof saved==='object'&&!Array.isArray(saved)){s={...defaults,...saved};s.ar={...defaults.ar,...(saved.ar&&typeof saved.ar==='object'?saved.ar:{})}}}}catch(e){console.warn('Save read error:',e)}
 // Normalize older or partially written saves so one missing field cannot stop the game.
-for(const key of ['items','upg','sk','ach','gear','equipped','bgs','boosts','pas'])if(!s[key]||typeof s[key]!=='object'||Array.isArray(s[key]))s[key]={};
+for(const key of ['items','sk','ach','gear','equipped','bgs','boosts','pas'])if(!s[key]||typeof s[key]!=='object'||Array.isArray(s[key]))s[key]={};
 if(!s.ar.up||typeof s.ar.up!=='object')s.ar.up={};
-s.ludo={net:0,peak:0,games:0,wins:0,big:0,...(s.ludo&&typeof s.ludo==='object'&&!Array.isArray(s.ludo)?s.ludo:{})};for(const k of Object.keys(s.ludo))if(!Number.isFinite(+s.ludo[k]))s.ludo[k]=0;
+s.ludo={net:0,peak:0,games:0,wins:0,big:0,pend:0,...(s.ludo&&typeof s.ludo==='object'&&!Array.isArray(s.ludo)?s.ludo:{})};for(const k of Object.keys(s.ludo))if(!Number.isFinite(+s.ludo[k]))s.ludo[k]=0;
 if(!Number.isFinite(+s.ar.lv)||+s.ar.lv<1)s.ar.lv=1;
+/* пересчёт экономики: старые сохранения начинают забег заново, уровень, опыт, арена и рейтинг остаются */
+if((+s.ev||0)<ECO_V){if((+s.tot||0)>0||Object.keys(s.items).length){s.sem=500;s.run=0;s.items={};s.pas={};s.sk={def:1};s.skin='def';s.gear={};s.equipped={};s.bgs={farm:1};s.bg='farm';s.boosts={};s.eggs=Math.min(3,Math.max(0,Math.floor(+s.eggs||0)));s.ludo.net=0;s.ludo.peak=0;s.ludo.pend=0;s.ecoMig=1}s.ev=ECO_V;delete s.upg}
 if(!Number.isFinite(+s.ar.fe)||+s.ar.fe<0)s.ar.fe=0;
 if(!SK.some(k=>k.id===s.skin))s.skin='def';
 if(!s.sk.def)s.sk.def=1;
@@ -522,17 +511,16 @@ function gearBonus(){return Object.values(s.equipped).reduce((v,id)=>v+(GEAR.fin
 function calc(){let cb=1,a=0,cm=1,am=1;
 for(const i of SHOP){const l=s.items[i.id]||0;if(i.t=='c')cb+=i.v*l;else if(i.t=='a')a+=i.v*l;else if(i.t=='cm')cm+=i.v*l;else am+=i.v*l}
 let cx=1,ax=1,cr=.05,gd=1,cmb=30;
-for(const u of UPG)if(s.upg[u.id]){if(u.t=='cx')cx*=u.v;if(u.t=='ax')ax*=u.v;if(u.t=='cr')cr+=u.v;if(u.t=='gd')gd*=u.v;if(u.t=='cb')cmb+=u.v}
-am+=Math.min(1,(s.ar.lv-1)*.02)+s.eggs*.1+Object.keys(s.ach).length*.02+(SK.find(k=>k.id==s.skin)||SK[0]).b+gearBonus();
+am+=Math.min(1,(s.ar.lv-1)*.02)+s.eggs*EGGB+Object.keys(s.ach).length*.02+(SK.find(k=>k.id==s.skin)||SK[0]).b+gearBonus();
 const nw=Date.now(),bo=k=>(s.boosts[k]||0)>nw,bm=bo('b4')?1.5:1;P={tap:cb*cm*cx*am*bm*(bo('b1')?2:1),auto:a*ax*am*bm*(bo('b2')?2:1),cr:Math.min(.8,cr+(bo('b3')?.3:0)),gd,cmb,tap0:cb*cm*cx*am,auto0:a*ax*am,mt:cx*am,ma:ax*am,mc:cb*cx*am}}
 const cost=i=>Math.floor(i.b*Math.pow(i.m,s.items[i.id]||0));
 /* пассив (доход, пока тебя нет) и награды за уровень */
 const pasLv=id=>{const q=PAS.find(x=>x.id==id);return Math.min(q.max,Math.max(0,Math.floor(+s.pas[id]||0)))};
-const offRate=()=>Math.min(1,.25+.05*pasLv('rate')),offCapH=()=>4+2*pasLv('cap'),offTapPS=()=>.1*pasLv('tap');
-const pasCost=q=>Math.floor(q.c0*Math.pow(q.cm,pasLv(q.id)));
+const offRate=()=>Math.min(.75,.25+.05*pasLv('rate')),offCapH=()=>4+2*pasLv('cap'),offTapPS=()=>.1*pasLv('tap');
+const pasCost=q=>q.cs[pasLv(q.id)];
 const offGain=sec=>Math.min(sec,offCapH()*3600)*offRate()*((P.auto0||0)+offTapPS()*(P.tap0||0));
 const lvlReward=L=>({sem:Math.floor(100*L+(P.tap0||1)*(50+2*L)+(P.auto0||0)*60),fe:1+Math.floor(L/5)});
-const fmt=n=>{n=Math.floor(n);if(n<1e3)return''+n;const u=['K','M','B','T','Q'];let k=-1;while(n>=1e3&&k<4){n/=1e3;k++}return(n<10?n.toFixed(1).replace(/\.0$/,''):Math.floor(n))+u[k]};
+const fmt=n=>{n=Math.floor(n);if(n<1e3)return''+n;const u=['K','M','B','T','Qa','Qi','Sx','Sp','Oc'];let k=-1;while(n>=1e3&&k<8){n/=1e3;k++}return(n<10?n.toFixed(1).replace(/\.0$/,''):Math.floor(n))+u[k]};
 /* ===== AUDIO ===== */
 let AC,mg,sg,mus=null,nT=0,st=0,bar=0,nb;
 function au(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();sg=AC.createGain();mg.connect(AC.destination);sg.connect(AC.destination);nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;vol()}
@@ -695,7 +683,6 @@ if(tab!='ludo')ludoLeave();chrome();
 let h='';const card=(a,id,i,n,d,d2,c,x)=>`<button class="card ${x||''}" data-a="${a}" data-id="${id}" ${c!=null?`data-cost="${c}"`:''}><div class="top"><i>${i}</i><b>${n}</b></div><small>${d}</small><small>${d2||''}</small>${c!=null?`<em>🌻 ${fmt(c)}</em>`:''}</button>`;
 if(tab=='shop'||tab=='sec')h=shopHTML(tab);
 else if(tab=='pas')h=pasHTML();
-else if(tab=='upg')h=upgHTML();
 else if(tab=='boost')h=boostsHTML();
 else if(tab=='ludo')h=ludoHTML();
 else if(tab=='skin')h='<div class="grid">'+SK.map(k=>{const own=s.sk[k.id];return card('skin',k.id,k.e,k.n,'+'+Math.round(k.b*100)+'% ко всему',own?(s.skin==k.id?'✔ Надет':'Надеть'):'',own?null:k.c,s.skin==k.id?'eq':'')}).join('')+'</div>';
@@ -708,9 +695,9 @@ h=`<div class="pad"><b>🎵 Музыка</b><div class="row">${Object.keys(TR).m
 <b>🔊 Громкость музыки</b><input type="range" id="vol" min="0" max="1" step=".05" value="${s.vol}">
 <button class="btn ${s.sfx?'':'off'}" data-a="sfx">Звуки: ${s.sfx?'ВКЛ':'ВЫКЛ'}</button>
 <b>☁ Сохранение</b><small id="svInfo">${cloudMsg}</small><small>Прогресс сохраняется автоматически в облако Telegram и привязан к твоему аккаунту. Делать ничего не нужно.</small>
-<b>🥚 Перерождение</b><small>Сброс семок, магазина и бустов. Скины и ачивки остаются. Каждое яйцо даёт +10% ко всему.</small>
+<b>🥚 Перерождение</b><small>Сброс семок, магазина и бустов. Скины и ачивки остаются. Каждое яйцо даёт +50% ко всему.</small>
 <small>Яиц сейчас: ${s.eggs} · Перерождений: ${s.reb} · Получишь: ${g}</small>
-<button class="btn ${g>=1?'':'off'}" data-a="reb">Переродиться (нужно 2B семок за забег)</button></div>`}
+<button class="btn ${g>=1?'':'off'}" data-a="reb">Переродиться (нужно 1T семок за забег)</button></div>`}
 $('#panel').innerHTML=h;if(tab=='jump'||tab=='egg')mgIdle();if(tab.startsWith('lb'))lbLoad();if(tab=='level')$('#panel').insertAdjacentHTML('beforeend',evoHTML());aff()}
 function aff(){document.querySelectorAll('[data-cost]').forEach(b=>b.classList.toggle('lock',s.sem<+b.dataset.cost));document.querySelectorAll('[data-fe]').forEach(b=>b.classList.toggle('lock',s.ar.fe<+b.dataset.fe))}
 function ui(){const need=xpNeed(s.level);$('#playerLevel').textContent='УРОВЕНЬ '+s.level;$('#xpText').textContent=fmt(s.xp)+' / '+fmt(need)+' XP';$('#xpFill').style.width=Math.min(100,s.xp/need*100)+'%';const mb=$('#mainBalance');if(mb)mb.textContent=fmt(s.sem);{const a=$('#tbSem');if(a){a.textContent=fmt(s.sem);$('#tbFe').textContent=s.ar.fe;$('#tbLv').textContent='УР. '+s.level}}{const ph=boostPills(),bb=$('#boostBar');if(bb&&bb._h!==ph){bb._h=ph;bb.innerHTML=ph}const ab=$('#actBoosts');if(ab&&ab._h!==ph){ab._h=ph;ab.innerHTML=ph||'<small>Пока ничего не активно. Выбери буст ниже.</small>'}}const pl=$('#profileLevel');if(pl)pl.textContent='LVL '+s.level;$('#sT').textContent=fmt(P.tap*cmbMul());$('#sA').textContent=fmt(P.auto);$('#sE').textContent=s.eggs;{const c=$('#sC');if(c)c.textContent=Math.round(P.cr*100)+'%'}
@@ -720,7 +707,6 @@ $('#panel').addEventListener('input',e=>{if(e.target.id=='vol'){s.vol=+e.target.
 $('#panel').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,c=b.dataset.cost!=null?+b.dataset.cost:0;if(a=='heal30'||a=='healall'){healAct(a);return}if(a=='mgstart'){mgStart();return}if(a.startsWith('lg:')){ludoAct(a.slice(3),id);return}if(['fight','farm','atk','blk','ult','spur','next'].includes(a)){arAct(a);return}
 const pay=()=>{if(s.sem<c){sfx('err');shake(5);return false}s.sem-=c;return true};
 if(a=='buy'){const i=SHOP.find(q=>q.id==id);let q=buyQ=='max'?1e4:+buyQ,n=0;while(n<q){const c3=cost(i);if(s.sem<c3)break;s.sem-=c3;s.items[id]=(s.items[id]||0)+1;n++}if(!n){sfx('err');shake(5);return}sfx(i.k)}else if(a=='bq'){buyQ=id=='max'?'max':+id}
-else if(a=='upg'){if(s.upg[id]||!UPG.some(q=>q.id==id))return;if(!pay())return;s.upg[id]=1;sfx('coin')}
 else if(a=='pas'){const pp=PAS.find(q=>q.id==id);if(!pp||pasLv(id)>=pp.max)return;const c2=pasCost(pp);if(s.sem<c2){sfx('err');shake(5);return}s.sem-=c2;s.pas[id]=pasLv(id)+1;sfx('skin')}
 else if(a=='skin'){if(s.sk[id])s.skin=id;else{if(!pay())return;s.sk[id]=1;s.skin=id}sfx('skin');skinApply()}
 else if(a=='gear'){const g=GEAR.find(q=>q.id==id);if(!g||s.gear[id])return;if(!pay())return;s.gear[id]=1;s.equipped[g.slot]=id;sfx('coin');skinApply()}
@@ -729,7 +715,7 @@ else if(a=='unequip'){const g=GEAR.find(q=>q.id==id);if(!g||s.equipped[g.slot]!=
 else if(a=='lbsel'){lbSel[tab]=id}else if(a=='lbref'){lbCache={}}else if(a=='lbanon'){lbAnon=!lbAnon;if(API_URL&&initData)api('/api/profile',{method:'POST',body:JSON.stringify({anon:lbAnon})}).then(()=>{lbCache={};if(tab.startsWith('lb'))lbLoad()})}else if(a=='boost'){const b=BST.find(q=>q.id==id);if(!b)return;const c2=boostCost(b);if(s.sem<c2){sfx('err');shake(5);toast('Не хватает семечек');return}s.sem-=c2;const nw=Date.now();s.boosts[id]=Math.min(nw+1800e3,Math.max(nw,s.boosts[id]||0)+b.dur*1000);sfx('skin');toast(b.i+' '+b.d+' на '+mmss(b.dur)+'!')}else if(a=='bg'){if(s.bgs[id])s.bg=id;else{const b2=BGS.find(q=>q.id==id);if(!b2||!pay())return;s.bgs[id]=1;s.bg=id}sfx('skin');applyBg()}else if(a=='hu'){const u=HU.find(q=>q.id==id),c2=huc(u);if(s.ar.fe<c2){sfx('err');return}s.ar.fe-=c2;s.ar.up[id]=hl(id)+1;sfx('pl')}else if(a=='track'){s.track=id;s.mOff=id=='off';stopMus();startMus(true);updateMusicButton()}
 else if(a=='music'){if(mus){stopMus();$('#musicState').textContent='МУЗЫКА ВЫКЛЮЧЕНА';$('#musicToggle').textContent='♫ ВКЛЮЧИТЬ ФОНК'}else{if(s.track==='off')s.track='phonk';startMus();$('#musicState').textContent='ИГРАЕТ: '+TR[s.track].n.toUpperCase();$('#musicToggle').textContent='Ⅱ ПАУЗА'}save()}
 else if(a=='sfx'){s.sfx=!s.sfx;vol()}
-else if(a=='reb'){const g=eggGain();if(g<1){sfx('err');return}s.eggs+=g;s.reb++;s.sem=0;s.run=0;s.items={};s.upg={};combo=0;sfx('reb');toast('🥚 +'+g+' яиц! Новый забег!')}
+else if(a=='reb'){const g=eggGain();if(g<1){sfx('err');return}s.eggs+=g;s.reb++;s.sem=0;s.run=0;s.items={};combo=0;sfx('reb');toast('🥚 +'+g+' яиц! Новый забег!')}
 calc();render();ui();save()};
 /* ===== ARENA ===== */
 const HU=[{id:'atk',n:'Клюв',i:'🗡',d:'+3 к атаке',b:10,m:1.32},{id:'hp',n:'Жирность',i:'❤️',d:'+30 здоровья',b:10,m:1.32},{id:'def',n:'Броня',i:'🛡',d:'-4% урона',b:15,m:1.4},{id:'crt',n:'Крит',i:'💥',d:'+2% шанс крита',b:20,m:1.45},{id:'spd',n:'Шпоры',i:'⚡',d:'Клюв быстрее',b:25,m:1.45},{id:'ult',n:'Фонк-заряд',i:'🔊',d:'Ульта быстрее',b:30,m:1.45}];
@@ -778,13 +764,13 @@ paintBattle(E);applyKO();healUI();}
 
 function phonk(x,b,t){if(x==0||x==6||x==10){tone(150,'sine',t,.14,.8,40,mg);tone(ROOT[b]/2,'sine',t,.55,.8,ROOT[b]/4,mg)}if(x==4||x==12)noise(t,.12,.4,1800,'bandpass',0,mg);if(x%2==0||x%4==3)noise(t,.03,.08,9000,'highpass',0,mg);if([0,3,6,10,11,14].includes(x)){tone(562,'square',t,.12,.08,0,mg);tone(845,'square',t,.12,.08,0,mg)}if(x==0||x==8)tone(fq(CH[b][3]+12),'sawtooth',t,.35,.08,0,mg)}
 /* ===== v10: NAV, BACKGROUNDS, HEAL, MINI-GAMES ===== */
-const GROUPS={game:{n:'Игра',i:'🐓',t:[]},shop:{n:'Магазин',i:'🛒',t:[['shop','За тап'],['sec','В секунду'],['pas','Пассив'],['upg','Прокачка'],['boost','Бусты'],['skin','Скины'],['ward','Одежда'],['bg','Фоны']]},arena:{n:'Арена',i:'⚔️',t:[['ar','Бои'],['jump','Прыжки'],['egg','Яйца'],['ludo','🎰 Лудо']]},top:{n:'Топ',i:'🏆',t:[['lbAll','Общий'],['lbClick','Тапалка'],['lbArena','Арена']]},me:{n:'Профиль',i:'👤',t:[['level','Уровень'],['inv','Инвентарь'],['ach','Ачивки'],['set','Настройки']]}};
+const GROUPS={game:{n:'Игра',i:'🐓',t:[]},shop:{n:'Магазин',i:'🛒',t:[['shop','За тап'],['sec','В секунду'],['pas','Пассив'],['boost','Бусты'],['skin','Скины'],['ward','Одежда'],['bg','Фоны']]},arena:{n:'Арена',i:'⚔️',t:[['ar','Бои'],['jump','Прыжки'],['egg','Яйца'],['ludo','🎰 Лудо']]},top:{n:'Топ',i:'🏆',t:[['lbAll','Общий'],['lbClick','Тапалка'],['lbArena','Арена']]},me:{n:'Профиль',i:'👤',t:[['level','Уровень'],['inv','Инвентарь'],['ach','Ачивки'],['set','Настройки']]}};
 let grp='game';
 function chrome(){const G=GROUPS[grp];$('#home').style.display=grp=='game'?'':'none';$('#topbar').style.display=grp=='game'?'none':'flex';$('#tabs').style.display=G.t.length?'grid':'none';$('#tabs').style.gridTemplateColumns='repeat('+Math.max(1,Math.min(4,G.t.length))+',minmax(0,1fr))';$('#panel').style.display=G.t.length?'':'none';
 $('#tabs').innerHTML=G.t.map(t=>`<button class="tab ${t[0]==tab?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('');
 $('#nav').innerHTML=Object.keys(GROUPS).map(k=>`<button class="nv ${k==grp?'on':''}" data-grp="${k}"><i>${GROUPS[k].i}</i><span>${GROUPS[k].n}</span></button>`).join('')}
 $('#nav').onclick=e=>{const b=e.target.closest('[data-grp]');if(!b)return;grp=b.dataset.grp;const G=GROUPS[grp];if(G.t.length&&!G.t.some(x=>x[0]==tab))tab=G.t[0][0];render();window.scrollTo(0,0)};
-const BGS=[{id:'farm',n:'Ферма · вечер',c:0,i:'🌇'},{id:'day',n:'Ферма · день',c:15000,i:'☀️'},{id:'moon',n:'Лунная ночь',c:60000,i:'🌙'},{id:'yard',n:'Двор-колодец',c:250000,i:'🏢'},{id:'neon',n:'Неон-фонк',c:2e6,i:'🌆'},{id:'space',n:'Космос',c:2e7,i:'🚀'}];
+const BGS=[{id:'farm',n:'Ферма · вечер',c:0,i:'🌇'},{id:'day',n:'Ферма · день',c:60000,i:'☀️'},{id:'moon',n:'Лунная ночь',c:240000,i:'🌙'},{id:'yard',n:'Двор-колодец',c:1000000,i:'🏢'},{id:'neon',n:'Неон-фонк',c:8000000,i:'🌆'},{id:'space',n:'Космос',c:80000000,i:'🚀'}];
 const BGC={farm:{s:['#24376b','#f0a35a'],o:[310,110,34,'#ffe3a1'],h:['#3b6b3a','#2c5430'],p:'farm'},day:{s:['#5aa9ff','#cfeaff'],o:[320,80,36,'#fff4a8'],h:['#58a64a','#3f8a3a'],p:'farm'},moon:{s:['#0b1330','#27407a'],o:[300,95,32,'#e9eefc'],h:['#1f3d3a','#16302d'],st:1,p:'farm'},yard:{s:['#3a3d52','#c98a6a'],o:[330,100,26,'#ffd7a0'],h:['#4a4d52','#34363b'],p:'yard'},neon:{s:['#12082b','#7a1fa8'],o:[200,120,50,'#ff4fd8'],h:['#150a30','#0b0520'],st:1,p:'neon'},space:{s:['#030418','#1a1450'],o:[320,100,40,'#7fd1ff'],h:['#1a1a3a','#0c0c24'],st:1,p:'space'}};
 function bgSvg(id,u){const c=BGC[id]||BGC.farm,p=c.p;let o=`<svg viewBox="0 0 400 440" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c.s[0]}"/><stop offset="1" stop-color="${c.s[1]}"/></linearGradient></defs><rect width="400" height="440" fill="url(#sk${u})"/>`;
 if(c.st)for(let i=0;i<30;i++)o+=`<circle cx="${(i*97)%400}" cy="${(i*53)%230}" r="${i%3?1:1.8}" fill="#fff" opacity="${.45+(i%4)*.13}"/>`;else o+='<g fill="#fff" opacity=".5"><ellipse cx="90" cy="90" rx="48" ry="14"/><ellipse cx="128" cy="80" rx="30" ry="12"/><ellipse cx="260" cy="140" rx="42" ry="12"/></g>';
@@ -862,7 +848,7 @@ function boostsHTML(){const n=Date.now();return `<div class="pad"><b>⚡ Акт�
 
 /* ===== economy helpers ===== */
 let buyQ=1;
-const eggGain=()=>Math.floor(Math.pow(Math.max(0,s.run)/2e9,.4));
+const eggGain=()=>Math.floor(Math.pow(Math.max(0,s.run)/RB0,.5));
 function qBuy(i,q){let lv=s.items[i.id]||0,tot=0,n=0,lim=q=='max'?1e4:q,sm=s.sem;while(n<lim){const c=Math.floor(i.b*Math.pow(i.m,lv));if(sm<c)break;sm-=c;tot+=c;lv++;n++}return n?{n,tot}:{n:0,tot:cost(i)}}
 function itemTexts(i){const lv=s.items[i.id]||0,r=buyQ==1?{n:1,tot:cost(i)}:qBuy(i,buyQ),mt=P.mt||1,ma=P.ma||1,mc=P.mc||1;let d1,d2;
  if(i.t=='c'){d1='+'+fmt(i.v*mt)+' к тапу за ур.';d2='ур. '+lv+' · даёт +'+fmt(i.v*lv*mt)}
@@ -871,14 +857,12 @@ function itemTexts(i){const lv=s.items[i.id]||0,r=buyQ==1?{n:1,tot:cost(i)}:qBuy
  else{d1='+'+Math.round(i.v*100)+'% ко всему';d2='ур. '+lv+' · даёт +'+Math.round(i.v*lv*100)+'%'}
  return{d1,d2:d2+(r.n>1?' · +'+r.n:''),tot:r.tot}}
 const itemCard=i=>{const t=itemTexts(i);return `<button class="card" data-a="buy" data-id="${i.id}" data-cost="${t.tot}"><div class="top"><i>${i.i}</i><b>${i.n}</b></div><small class="d1">${t.d1}</small><small class="d2">${t.d2}</small><em>🌻 ${fmt(t.tot)}</em></button>`};
-function shopHTML(sec){const types=sec=='sec'?['a']:['c','cm'];
+function shopHTML(sec){const types=sec=='sec'?['a']:['c','cm','m'];
  const head=sec=='sec'?`⏱ Доход в секунду сейчас: <b id="shV">${fmt(P.auto)}</b>. Работает, пока игра открыта. Когда тебя нет, копится по правилам вкладки «Пассив».`:`👆 За тап сейчас: <b id="shV">${fmt(P.tap)}</b> · крит ${Math.round(P.cr*100)}% · комбо до x3. Тапы — главный источник дохода, каждые 50 тапов дают бонус-серию 🔥`;
  return `<div class="pad" style="padding-bottom:0"><small>${head}</small><div class="row">${['1','10','max'].map(q=>`<button class="btn ${String(buyQ)==q?'':'off'}" data-a="bq" data-id="${q}">${q=='max'?'МАКС':'x'+q}</button>`).join('')}<small>Сколько покупать за раз</small></div></div><div class="grid">`+SHOP.filter(i=>types.includes(i.t)).map(itemCard).join('')+'</div>'}
-function shopLive(){if(tab!='shop'&&tab!='sec'&&tab!='upg')return;const pn=$('#panel');if(!pn)return;pn.querySelectorAll('[data-a="buy"]').forEach(b=>{const i=SHOP.find(q=>q.id==b.dataset.id);if(!i)return;const x=itemTexts(i),a=b.querySelector('.d1'),c=b.querySelector('.d2'),e=b.querySelector('em');if(a)a.textContent=x.d1;if(c)c.textContent=x.d2;if(e)e.textContent='🌻 '+fmt(x.tot);b.dataset.cost=x.tot});const v=$('#shV');if(v)v.textContent=fmt(tab=='sec'?P.auto:P.tap)}
-function upgHTML(){const un=UPG.slice().sort((a,b)=>a.c-b.c);
- return `<div class="pad" style="padding-bottom:0"><b>✨ Постоянные улучшения</b><small>Покупаются один раз и усиливают тап, доход, криты и комбо.</small></div><div class="grid">`+un.map(u=>{const own=s.upg[u.id];return `<button class="card ${own?'eq':''}" data-a="upg" data-id="${u.id}" ${own?'':`data-cost="${u.c}"`}><div class="top"><i>${u.i}</i><b>${u.n}</b></div><small>${u.d}</small><small>${own?'✔ Куплено':''}</small>${own?'':`<em>🌻 ${fmt(u.c)}</em>`}</button>`}).join('')+`</div><div class="pad" style="padding-bottom:0"><b>🤖 Множители ко всему</b></div><div class="grid">`+SHOP.filter(i=>i.t=='m').map(itemCard).join('')+'</div>'}
+function shopLive(){if(tab!='shop'&&tab!='sec')return;const pn=$('#panel');if(!pn)return;pn.querySelectorAll('[data-a="buy"]').forEach(b=>{const i=SHOP.find(q=>q.id==b.dataset.id);if(!i)return;const x=itemTexts(i),a=b.querySelector('.d1'),c=b.querySelector('.d2'),e=b.querySelector('em');if(a)a.textContent=x.d1;if(c)c.textContent=x.d2;if(e)e.textContent='🌻 '+fmt(x.tot);b.dataset.cost=x.tot});const v=$('#shV');if(v)v.textContent=fmt(tab=='sec'?P.auto:P.tap)}
 function pasCard(q){const l=pasLv(q.id),mx=l>=q.max,c=pasCost(q);let now;
- if(q.id=='rate')now='сейчас '+Math.round(offRate()*100)+'%'+(mx?'':' → '+Math.round(Math.min(1,.25+.05*(l+1))*100)+'%');
+ if(q.id=='rate')now='сейчас '+Math.round(offRate()*100)+'%'+(mx?'':' → '+Math.round(Math.min(.75,.25+.05*(l+1))*100)+'%');
  else if(q.id=='cap')now='сейчас '+offCapH()+' ч'+(mx?'':' → '+(offCapH()+2)+' ч');
  else now='сейчас '+offTapPS().toFixed(1)+'/сек'+(mx?'':' → '+((l+1)*.1).toFixed(1)+'/сек');
  return `<button class="card ${mx?'eq':''}" data-a="pas" data-id="${q.id}" ${mx?'':`data-cost="${c}"`}><div class="top"><i>${q.i}</i><b>${q.n}</b></div><small>${q.d}</small><small>ур. ${l}/${q.max} · ${now}</small>${mx?'<em>✔ МАКС</em>':`<em>🌻 ${fmt(c)}</em>`}</button>`}
@@ -894,7 +878,8 @@ function pasHTML(){const rate=offRate(),capH=offCapH(),tps=offTapPS(),base=P.aut
 /* ===== ЛУДО-ЗАЛ (виртуальные семечки) ===== */
 const LD_MAX=25;
 const rnd=()=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}};
-const lCap=()=>Math.max(1000,Math.floor((P.tap0||1)*300+(P.auto0||0)*5));
+const LPCT=[5,10,25,50,75,100];let lPct=10;
+const curBet=()=>s.sem>=1?Math.max(1,Math.floor(s.sem*lPct/100)):0;
 let LG='slots',lBet=0,lBusy=0,lRes='',lColor='r',lMines=3,lPos=0,lRe=[0,1,2];
 const LS={coin:null,mines:null};
 const SLOT=[['🌻',8,5,.7],['🥚',6,8,.8],['🪶',4,12,1.2],['🐓',3,20,2],['💎',2,25,3],['7️⃣',1,25,4]];   // символ, вес, x за три, x за пару
@@ -902,10 +887,9 @@ const slotPick=()=>{let r=rnd()*24;for(let i=0;i<SLOT.length;i++){r-=SLOT[i][1];
 const slotMul=(a,b,c)=>a==b&&b==c?SLOT[a][2]:(a==b||a==c)?SLOT[a][3]:b==c?SLOT[b][3]:0;
 const POCK=Array.from({length:15},(_,i)=>i==0?'g':i%2?'r':'b');
 const minesMul=(k,n)=>{if(!n)return 1;let r=.95;for(let i=0;i<n;i++)r*=(16-i)/(16-k-i);return Math.min(LD_MAX,r)};
-function ludoBets(){const top=Math.min(lCap(),Math.floor(s.sem));if(top<1)return[];const a=[.02,.1,.25,.5].map(f=>Math.max(1,Math.floor(top*f)));a.push(top);return[...new Set(a)].sort((x,y)=>x-y)}
 /* итог игры. Ставка уже списана. В «за всё время» идёт только новый рекорд чистого выигрыша, поэтому лудо не накручивает рейтинг */
 function ludoPay(bet,pay){pay=Math.max(0,Math.floor(Math.min(pay,bet*LD_MAX)));s.sem+=pay;const L=s.ludo;L.net+=pay-bet;L.games++;if(pay>bet){L.wins++;L.big=Math.max(L.big,pay-bet)}
- if(L.net>L.peak){const d=L.net-L.peak;L.peak=L.net;s.tot+=d;s.run+=d}save();return pay}
+ if(L.net>L.peak){const d=L.net-L.peak;L.peak=L.net;L.pend=(L.pend||0)+d}save();return pay}
 function ludoOut(bet,pay,msg){const g=ludoPay(bet,pay);if(g>bet){sfx('win');hapN('success');lRes='🎉 '+msg+' +'+fmt(g-bet)+' 🌻'}else if(g>0){sfx('coin');lRes=msg+' · вернулось '+fmt(g)}else{sfx('lose');lRes='😵 '+msg+' −'+fmt(bet)+' 🌻'}}
 function ludoGame(){
  if(LG=='slots')return `<div class="lreels">${[0,1,2].map(i=>`<div class="lr" id="lr${i}">${SLOT[lRe[i]][0]}</div>`).join('')}</div><button class="btn" data-a="lg:spin" ${!lBet||lBusy?'disabled':''}>🎰 КРУТИТЬ · 🌻 ${fmt(lBet)}</button><small>Три в ряд: 🌻 x5 · 🥚 x8 · 🪶 x12 · 🐓 x20 · 💎 x25 · 7️⃣ x25. Две одинаковые: 🌻 x0.7 · 🥚 x0.8 · 🪶 x1.2 · 🐓 x2 · 💎 x3 · 7️⃣ x4.</small>`;
@@ -915,12 +899,12 @@ function ludoGame(){
  if(!m)return `<small>Поле 4×4: внутри яйца и тухлые яйца. Открывай яйца, множитель растёт, забирай в любой момент. Тухлое яйцо — ставка сгорает.</small><div class="row"><small>Тухлых:</small>${[2,3,5].map(k=>`<button class="btn ${lMines==k?'':'off'}" data-a="lg:mk" data-id="${k}">${k}</button>`).join('')}</div><button class="btn" data-a="lg:mstart" ${!lBet?'disabled':''}>🥚 НАЧАТЬ · 🌻 ${fmt(lBet)}</button>`;
  const n=m.open.length,mul=minesMul(m.k,n);
  return `<div class="lcoin">${m.over==1?'💥 Тухлое яйцо!':m.over==2?'💰 Забрал!':'Открыто: '+n+' · x'+mul.toFixed(2)+' · сейчас 🌻 '+fmt(m.bet*mul)}</div><div class="lmines">${Array.from({length:16},(_,i)=>{const isB=m.bombs.includes(i),op=m.open.includes(i);const cls=op?'ok':m.over&&isB?'bad':m.over?'dim':'';return `<button class="lm ${cls}" data-a="lg:tile" data-id="${i}" ${m.over||op?'disabled':''}>${op?'🥚':m.over&&isB?'🤢':m.over?'🥚':'❔'}</button>`}).join('')}</div>${m.over?`<button class="btn" data-a="lg:mnew">🔄 Новая игра</button>`:`<button class="btn off" data-a="lg:mcash" ${n?'':'disabled'}>💰 Забрать ${fmt(m.bet*mul)}</button>`}`}
-function ludoHTML(){const bets=ludoBets(),act=LS.coin||(LS.mines&&!LS.mines.over?LS.mines:null),L=s.ludo;
- if(!act&&!bets.includes(lBet))lBet=bets.length?bets[Math.min(1,bets.length-1)]:0;
+function ludoHTML(){const act=LS.coin||(LS.mines&&!LS.mines.over?LS.mines:null),L=s.ludo;
+ if(!act)lBet=curBet();
  const gm=[['slots','🎰 Слоты'],['wheel','🎡 Рулетка'],['coin','🪙 Монетка'],['mines','🥚 Яйца и тухляк']];
- return `<div class="pad"><b>🎰 Лудо-зал</b><small>Только виртуальные семечки, настоящие деньги тут не используются. Ставка до ${fmt(lCap())} 🌻 (растёт вместе с твоим доходом), выигрыш не больше x${LD_MAX}. Зал слегка выигрывает в долгую.</small>
+ return `<div class="pad"><b>🎰 Лудо-зал</b><small>Только виртуальные семечки, настоящие деньги тут не используются. Ставка — процент от баланса: 5, 10, 25, 50, 75 или 100%. Выигрыш не больше x${LD_MAX}. Зал слегка выигрывает в долгую. Чистый выигрыш идёт в рейтинг постепенно${(s.ludo.pend||0)>=1?' (ещё в очереди: '+fmt(s.ludo.pend)+')':''}.</small>
  <div class="row">${gm.map(g=>`<button class="btn ${LG==g[0]?'':'off'}" data-a="lg:game" data-id="${g[0]}">${g[1]}</button>`).join('')}</div>
- ${act?`<small>Ставка: <b>🌻 ${fmt(act.bet)}</b></small>`:bets.length?`<small>Ставка:</small><div class="row">${bets.map(b=>`<button class="btn ${b==lBet?'':'off'}" data-a="lg:bet" data-id="${b}">${fmt(b)}</button>`).join('')}</div>`:'<small>Не хватает семечек для ставки.</small>'}
+ ${act?`<small>Ставка: <b>🌻 ${fmt(act.bet)}</b></small>`:s.sem>=1?`<small>Ставка: <b>🌻 ${fmt(lBet)}</b> (${lPct}% от баланса)</small><div class="row">${LPCT.map(p=>`<button class="btn ${p==lPct?'':'off'}" data-a="lg:bet" data-id="${p}">${p}%</button>`).join('')}</div>`:'<small>Не хватает семечек для ставки.</small>'}
  <div id="lgame">${ludoGame()}</div><div class="lres" id="lres">${lRes}</div>
  <small>Игр: ${L.games} · побед: ${L.wins} · лучший выигрыш: 🌻 ${fmt(L.big)} · итог: ${L.net<0?'−':'+'}${fmt(Math.abs(L.net))}</small></div>`}
 function ludoDone(){lBusy=0;ui();save();if(tab=='ludo')render()}
@@ -929,9 +913,9 @@ function cashMines(){const m=LS.mines;if(!m||m.over)return 0;m.over=2;const mul=
 function ludoLeave(){if(lBusy)return;let g=0;if(LS.coin&&LS.coin.w>0)g=cashCoin();if(LS.mines&&!LS.mines.over){g=cashMines();LS.mines=null}if(g>0){toast('💰 Лудо: игра закрыта, забрал '+fmt(g)+' 🌻');ui()}}
 function ludoAct(a,id){au();
  if(a=='game'){if(lBusy)return;LG=id;lRes='';render();return}
- if(a=='bet'){if(LS.coin||(LS.mines&&!LS.mines.over))return;lBet=Math.floor(+id)||0;render();return}
+ if(a=='bet'){if(LS.coin||(LS.mines&&!LS.mines.over))return;lPct=LPCT.includes(+id)?+id:10;lBet=curBet();render();return}
  if(lBusy)return;
- const canBet=()=>lBet>=1&&lBet<=s.sem&&lBet<=lCap();
+ const canBet=()=>{if(!(LS.coin||(LS.mines&&!LS.mines.over)))lBet=curBet();return lBet>=1&&lBet<=s.sem};
  if(a=='color'){lColor=id=='g'||id=='b'?id:'r';render();return}
  if(a=='mk'){lMines=[2,3,5].includes(+id)?+id:3;render();return}
  if(a=='spin'){if(!canBet()){sfx('err');return}const bet=lBet,f=[slotPick(),slotPick(),slotPick()];s.sem-=bet;lBusy=1;lRes='';ui();
@@ -1007,11 +991,10 @@ setInterval(()=>syncNow(false),45000);document.addEventListener('visibilitychang
 const cl=(x,mn,mx)=>{x=+x;return Number.isFinite(x)?Math.min(mx,Math.max(mn,x)):mn};
 function sanitizeSave(o){ // пропускает только известные поля и допустимые значения, всё остальное выбрасывает
  if(!o||typeof o!=='object'||Array.isArray(o))return null;const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},nw=Date.now(),c={};
- c.sem=cl(o.sem,0,1e24);c.tot=cl(o.tot,0,1e24);c.run=cl(o.run,0,1e24);c.taps=Math.floor(cl(o.taps,0,1e10));c.gold=Math.floor(cl(o.gold,0,1e7));
+ c.ev=Math.floor(cl(o.ev,0,99));c.sem=cl(o.sem,0,1e24);c.tot=cl(o.tot,0,1e24);c.run=cl(o.run,0,1e24);c.taps=Math.floor(cl(o.taps,0,1e10));c.gold=Math.floor(cl(o.gold,0,1e7));
  c.eggs=Math.floor(cl(o.eggs,0,1e5));c.reb=Math.floor(cl(o.reb,0,1e5));c.level=Math.floor(cl(o.level,1,300));c.xp=Math.floor(cl(o.xp,0,1e12));
  c.vol=cl(o.vol,0,1);c.sfx=o.sfx!==false;c.mOff=o.mOff===true;c.last=nw;
  c.items={};for(const i of SHOP){const l=Math.floor(cl(obj(o.items)[i.id],0,500));if(l>0)c.items[i.id]=l}
- c.upg={};for(const u of UPG)if(obj(o.upg)[u.id])c.upg[u.id]=1;
  c.pas={};for(const q of PAS){const l=Math.floor(cl(obj(o.pas)[q.id],0,q.max));if(l>0)c.pas[q.id]=l}
  c.sk={def:1};for(const k of SK)if(obj(o.sk)[k.id])c.sk[k.id]=1;c.skin=c.sk[o.skin]?o.skin:'def';
  c.gear={};for(const g of GEAR)if(obj(o.gear)[g.id]===1)c.gear[g.id]=1;
@@ -1023,7 +1006,7 @@ function sanitizeSave(o){ // пропускает только известны�
  for(const u of HU){const l=Math.floor(cl(obj(a.up)[u.id],0,500));if(l>0)c.ar.up[u.id]=l}
  const dl=obj(o.daily);c.daily={d:/^\d{4}-\d{2}-\d{2}$/.test(dl.d)?dl.d:'',st:Math.floor(cl(dl.st,0,10000))};
  const mb=obj(o.mgBest);c.mgBest={jump:Math.floor(cl(mb.jump,0,5000)),egg:Math.floor(cl(mb.egg,0,800))};c.mgPlays=Math.floor(cl(o.mgPlays,0,1e6));
- {const lg=obj(o.ludo);c.ludo={net:cl(lg.net,-1e24,1e24),peak:cl(lg.peak,0,1e24),games:Math.floor(cl(lg.games,0,1e9)),wins:Math.floor(cl(lg.wins,0,1e9)),big:cl(lg.big,0,1e24)};if(c.ludo.peak<c.ludo.net)c.ludo.peak=c.ludo.net}
+ {const lg=obj(o.ludo);c.ludo={net:cl(lg.net,-1e24,1e24),peak:cl(lg.peak,0,1e24),games:Math.floor(cl(lg.games,0,1e9)),wins:Math.floor(cl(lg.wins,0,1e9)),big:cl(lg.big,0,1e24),pend:cl(lg.pend,0,1e24)};if(c.ludo.peak<c.ludo.net)c.ludo.peak=c.ludo.net}
  c.track=(TR[o.track]&&o.track!=='off')?o.track:'phonk';return c}
 const crc=str=>{let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return(h>>>0).toString(36)};
 const CS=(initData&&TG&&TG.CloudStorage&&TG.isVersionAtLeast&&TG.isVersionAtLeast('6.9'))?TG.CloudStorage:null,CHUNK=3000;
@@ -1043,7 +1026,7 @@ if(P.auto>0)addSem(P.auto*dt);arTick(dt);
 if(n-lastTap>800&&combo>0)combo=Math.max(0,combo-dt*12);
 if(n-lu>80){lu=n;ui();aff();arUI()}
 if(n-ls>400){ls=n;shopLive()}
-if(n-la>1000){la=n;for(const k in s.boosts)if(s.boosts[k]<=n){delete s.boosts[k];calc();toast('⏱ Буст закончился')}if(s.ar.hurt&&n>=s.ar.hurt){s.ar.hurt=0;toast('💪 Петух вылечился!');save()}for(const a of AC_)if(!s.ach[a.id]&&a.f(s)){s.ach[a.id]=1;calc();sfx('ach');toast('🏆 '+a.n+'!');if(tab=='ach')render()}}
+if(n-la>1000){la=n;{const L=s.ludo;if(L.pend>0){const k=Math.min(L.pend,Math.max(1000,((P.auto0||0)+(P.tap0||0)*5)*3));L.pend-=k;s.tot+=k;s.run+=k}}for(const k in s.boosts)if(s.boosts[k]<=n){delete s.boosts[k];calc();toast('⏱ Буст закончился')}if(s.ar.hurt&&n>=s.ar.hurt){s.ar.hurt=0;toast('💪 Петух вылечился!');save()}for(const a of AC_)if(!s.ach[a.id]&&a.f(s)){s.ach[a.id]=1;calc();sfx('ach');toast('🏆 '+a.n+'!');if(tab=='ach')render()}}
 requestAnimationFrame(loop)}
 document.getElementById('musicToggle')?.addEventListener('click',()=>{if(mus){stopMus();s.mOff=true}else{s.mOff=false;if(s.track==='off')s.track='phonk';au();startMus(true)}updateMusicButton();save()});
 document.getElementById('musicPrev')?.addEventListener('click',()=>flipTrack(-1));document.getElementById('musicNext')?.addEventListener('click',()=>flipTrack(1));
@@ -1056,7 +1039,8 @@ function offlineReturn(sec){if(!(sec>=30))return;const g=offGain(sec);if(!(g>=1)
 offlineReturn((Date.now()-s.last)/1000);
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}if(!hiddenAt)return;const sec=(Date.now()-hiddenAt)/1000;hiddenAt=0;lt=Date.now();offlineReturn(sec);s.last=Date.now();save()});
-{const td=new Date().toISOString().slice(0,10);if(s.daily.d!==td){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);s.daily.st=s.daily.d===y?s.daily.st+1:1;s.daily.d=td;const g=Math.floor((300+P.auto*300+P.tap*80)*Math.min(s.daily.st,7));addSem(g);setTimeout(()=>toast('🎁 Ежедневный бонус · день '+s.daily.st+': +'+fmt(g)),900)}}
+{const td=new Date().toISOString().slice(0,10);if(s.daily.d!==td){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);s.daily.st=s.daily.d===y?s.daily.st+1:1;s.daily.d=td;const g=Math.floor((300+P.auto*60+P.tap*40)*Math.min(s.daily.st,7));addSem(g);setTimeout(()=>toast('🎁 Ежедневный бонус · день '+s.daily.st+': +'+fmt(g)),900)}}
+if(s.ecoMig){delete s.ecoMig;setTimeout(()=>toast('⚖ Экономика пересчитана: прогресс магазина сброшен, уровень, арена и рейтинг сохранены'),1800)}
 applyBg();skinApply();updateFallbackLook();render();cloudSave({now:true});ui();updateMusicButton();goldTimer();requestAnimationFrame(loop);
 setInterval(()=>{s.last=Date.now();save()},5000);
 addEventListener('beforeunload',()=>{s.last=Date.now();save()});
