@@ -10,7 +10,7 @@ if(!BOT_TOKEN){console.error('Укажи BOT_TOKEN (токен бота из @Bo
 const DATABASE_URL=process.env.DATABASE_URL||'';
 const PORT=+process.env.PORT||8787,ORIGIN=process.env.ALLOWED_ORIGIN||'',DB_FILE=process.env.DB_FILE||path.join(__dirname,'petukh.db');
 const MAX_AUTH_AGE=+process.env.MAX_AUTH_AGE||86400,PEPPER=process.env.PEPPER||BOT_TOKEN,TRUST_PROXY=process.env.TRUST_PROXY==='1';
-const FIRST_MAX_TOT=+process.env.FIRST_MAX_TOT||2e14,MIN_SYNC_MS=+process.env.MIN_SYNC_MS||15000,TAPS_PER_SEC=14,TAPS_MAX=+process.env.TAPS_MAX||28;   // TAPS_MAX: потолок тапов/сек (несколько пальцев), TAPS_PER_SEC: расчётная скорость для оценки дохода
+const FIRST_MAX_TOT=+process.env.FIRST_MAX_TOT||5e15,MIN_SYNC_MS=+process.env.MIN_SYNC_MS||15000,TAPS_PER_SEC=14,TAPS_MAX=+process.env.TAPS_MAX||28;   // TAPS_MAX: потолок тапов/сек (несколько пальцев), TAPS_PER_SEC: расчётная скорость для оценки дохода
 
 /* ---------- БД: два адаптера с одинаковым интерфейсом ---------- */
 const BOARDS={total:'rating',level:'level',semki:'tot',taps:'taps',arena_level:'arlv',arena_wins:'wins',jump:'jump',egg:'egg'};
@@ -64,8 +64,8 @@ const num=(x,min,max,n)=>{if(typeof x!=='number'||!Number.isFinite(x)||x<min||x>
 const int=(x,min,max,n)=>Math.floor(num(x,min,max,n));
 function incomeBound(items,eggs,arlv,achN){ // верхняя оценка семечек/сек при активной игре
  let cb=1,a=0,cm=1,am=1;for(const it of ECON.items){const l=items[it.id]||0;if(it.t==='c')cb+=it.v*l;else if(it.t==='a')a+=it.v*l;else if(it.t==='cm')cm+=it.v*l;else am+=it.v*l}
- const M=am+eggs*.1+Math.min(1,(arlv-1)*.02)+achN*.02+2;   // +скин(≤1)+одежда(≤1)
- const tap=cb*cm*24*M*3,auto=a*12*M*3;                     // постоянные улучшения: тап до x24, авто до x12; бусты x3
+ const M=am+eggs*.5+Math.min(1,(arlv-1)*.02)+achN*.02+2;   // +скин(≤1)+одежда(≤1)
+ const tap=cb*cm*M*3,auto=a*M*3;                           // бусты и комбо x3
  return (auto+tap*TAPS_PER_SEC*3*1.6)*1.5}                 // комбо x3, криты, награды арены
 function rating(u){return Math.round(250*Math.log10(1+u.tot)+40*u.level+80*u.arlv+5*Math.min(u.wins,500)+3*Math.sqrt(u.jump)+4*Math.sqrt(u.egg)+15*u.skins+8*u.gear)}
 function validate(sn,prev,now){
@@ -83,7 +83,7 @@ function validate(sn,prev,now){
  const worn=[],slots=new Set();for(const id of sn.worn){if(!gear.includes(id))bad('worn');const g=GEAR_BY.get(id);if(slots.has(g.slot))bad('slot');slots.add(g.slot);worn.push(id)}
  if(spent>tot*1.001+1000)bad('spent>earned');
  const dt=prev&&prev.sync_ms?Math.max(1,(now-prev.sync_ms)/1000):0;
- const maxTot=dt?prev.tot+incomeBound(items,eggs,arlv,achN)*Math.max(120,Math.min(dt,7*86400))+1e3:FIRST_MAX_TOT;   // минимум 2 минуты дохода: награды за уровень, серии, лудо
+ const maxTot=dt?prev.tot+incomeBound(items,eggs,arlv,achN)*Math.max(300,Math.min(dt,7*86400))+1e3:FIRST_MAX_TOT;   // минимум 2 минуты дохода: награды за уровень, серии, лудо
  if(tot>maxTot)bad('tot growth');
  if(cumXp(level)>taps+wins*(15+2*arlv)+plays*305+300)bad('level');
  if(arlv-1>wins)bad('arena');
