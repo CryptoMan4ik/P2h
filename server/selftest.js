@@ -5,7 +5,7 @@ const crypto=require('node:crypto'),{server,ready}=require('./server.js');
 const sign=(user,authDate=Math.floor(Date.now()/1000),token=process.env.BOT_TOKEN)=>{const p=new URLSearchParams({auth_date:String(authDate),query_id:'AAH'+user.id,user:JSON.stringify(user)});
  const dcs=[...p.entries()].sort(([a],[b])=>a<b?-1:1).map(([k,v])=>k+'='+v).join('\n');const sec=crypto.createHmac('sha256','WebAppData').update(token).digest();
  p.set('hash',crypto.createHmac('sha256',sec).update(dcs).digest('hex'));return p.toString()};
-const snap=(o={})=>({v:1,tot:2e6,level:5,taps:3000,arLv:3,wins:4,jump:120,egg:40,plays:3,eggs:0,ach:2,items:{bal:20,bear:10},skins:['def','tur'],gear:['cap'],skin:'tur',worn:['cap'],...o});
+const snap=(o={})=>({v:1,ev:4,tot:2e6,level:5,taps:3000,arLv:3,wins:4,jump:120,egg:40,plays:3,eggs:0,ach:2,items:{bal:20,bear:10},skins:['def','tur'],gear:['cap'],skin:'tur',worn:['cap'],...o});
 let ok=0,fail=0;const t=(n,c)=>{c?ok++:fail++;console.log((c?'  ok  ':'FAIL  ')+n)};
 ready().then(()=>server.listen(0,async()=>{const base='http://127.0.0.1:'+server.address().port;
  const call=async(path,{method='GET',init,body,hdr={}}={})=>{const r=await fetch(base+path,{method,headers:{...(init?{Authorization:'tma '+init}:{}),...(body?{'Content-Type':'application/json'}:{}),...hdr},body:body?JSON.stringify(body):undefined});let j={};try{j=await r.json()}catch{}return{s:r.status,j,h:r.headers}};
@@ -22,6 +22,8 @@ ready().then(()=>server.listen(0,async()=>{const base='http://127.0.0.1:'+server
  r=await call('/api/sync',{method:'POST',init:ic,body:snap({items:{zav:300},tot:1e9})});t('читер: предметы дороже заработанного -> 422',r.s===422);
  r=await call('/api/sync',{method:'POST',init:ic,body:snap({level:80})});t('читер: уровень без опыта -> 422',r.s===422);
  r=await call('/api/sync',{method:'POST',init:ic,body:snap({skin:'gold',worn:['cape']})});t('читер: скин/одежда, которых нет в списке купленных -> 422',r.s===422);
+ r=await call('/api/sync',{method:'POST',init:ic,body:snap({ev:3})});t('старая версия клиента (прошлый сезон) -> 422',r.s===422);
+ r=await call('/api/sync',{method:'POST',init:ic,body:(()=>{const x=snap();delete x.ev;return x})()});t('клиент без номера сезона -> 422',r.s===422);
  r=await call('/api/sync',{method:'POST',init:ic,body:snap({tot:'1e9'})});t('мусор в полях -> 422',r.s===422);
  r=await call('/api/sync',{method:'POST',init:ic,body:snap({items:{hack:5}})});t('неизвестный предмет -> 422',r.s===422);
  await new Promise(r=>setTimeout(r,450));

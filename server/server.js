@@ -61,6 +61,7 @@ const pidOf=uid=>crypto.createHash('sha256').update(PEPPER+':'+uid).digest('hex'
 const ITEM_BY=new Map(ECON.items.map(i=>[i.id,i])),SKIN_BY=new Map(ECON.skins.map(s=>[s.id,s])),GEAR_BY=new Map(ECON.gear.map(g=>[g.id,g]));
 /* старая (мягкая) формула опыта оставлена нарочно: это верхняя граница для проверки уровня. Новая клиентская формула тяжелее, честные игроки под эту границу всегда проходят, а прокачанные ранее не отклоняются */
 const needXp=l=>Math.floor(100+Math.pow(l,1.55)*35),cumXp=L=>{let s=0;for(let l=1;l<L;l++)s+=needXp(l);return s};
+const MIN_EV=4;   // минимальный номер сезона клиента: старые версии игры не принимаются, чтобы не залить в базу данные прошлого сезона
 const stageOf=l=>{let r=0;[1,5,12,22,35,50].forEach((m,k)=>{if(l>=m)r=k});return r};
 class Bad extends Error{}const bad=m=>{throw new Bad(m)};
 const num=(x,min,max,n)=>{if(typeof x!=='number'||!Number.isFinite(x)||x<min||x>max)bad(n);return x};
@@ -73,6 +74,7 @@ function incomeBound(items,eggs,arlv,achN){ // верхняя оценка се�
 function rating(u){return Math.round(250*Math.log10(1+u.tot)+40*u.level+80*u.arlv+5*Math.min(u.wins,500)+3*Math.sqrt(u.jump)+4*Math.sqrt(u.egg)+15*u.skins+8*u.gear)}
 function validate(sn,prev,now){
  if(!sn||typeof sn!=='object'||sn.v!==1)bad('format');
+ if(!(Number.isInteger(sn.ev)&&sn.ev>=MIN_EV))bad('old season');
  const tot=num(sn.tot,0,1e22,'tot'),level=int(sn.level,1,300,'level'),taps=int(sn.taps,0,3e9,'taps'),arlv=int(sn.arLv,1,500,'arLv'),wins=int(sn.wins,0,1e6,'wins'),
   jump=Math.min(5000,int(sn.jump,0,1e9,'jump')),egg=Math.min(800,int(sn.egg,0,1e9,'egg')),plays=int(sn.plays,0,1e6,'plays'),eggs=int(sn.eggs,0,1e5,'eggs'),achN=int(sn.ach,0,200,'ach');
  if(!sn.items||typeof sn.items!=='object'||Array.isArray(sn.items))bad('items');
