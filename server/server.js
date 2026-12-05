@@ -59,7 +59,7 @@ const pidOf=uid=>crypto.createHash('sha256').update(PEPPER+':'+uid).digest('hex'
 
 /* ---------- Проверка правдоподобия прогресса ---------- */
 const ITEM_BY=new Map(ECON.items.map(i=>[i.id,i])),SKIN_BY=new Map(ECON.skins.map(s=>[s.id,s])),GEAR_BY=new Map(ECON.gear.map(g=>[g.id,g]));
-const needXp=l=>Math.floor(100+Math.pow(l,1.55)*35),cumXp=L=>{let s=0;for(let l=1;l<L;l++)s+=needXp(l);return s};
+const needXp=l=>Math.floor(400+Math.pow(l,1.7)*120),cumXp=L=>{let s=0;for(let l=1;l<L;l++)s+=needXp(l);return s};
 const stageOf=l=>{let r=0;[1,3,6,10,15,21].forEach((m,k)=>{if(l>=m)r=k});return r};
 class Bad extends Error{}const bad=m=>{throw new Bad(m)};
 const num=(x,min,max,n)=>{if(typeof x!=='number'||!Number.isFinite(x)||x<min||x>max)bad(n);return x};
