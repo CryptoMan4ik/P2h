@@ -490,7 +490,7 @@ const AC_=[
 {id:'a9',n:'Феникс',d:'Первое перерождение',f:s=>s.reb>=1},{id:'c1',n:'Коллекционер',d:'10 скинов',f:s=>Object.keys(s.sk).length>=10},{id:'c2',n:'Стилист',d:'10 вещей одежды',f:s=>Object.keys(s.gear).length>=10},{id:'c3',n:'Хозяин курятника',d:'10 видов предметов в магазине',f:s=>Object.keys(s.items).filter(k=>s.items[k]>0).length>=10},{id:'b1',n:'Боец',d:'Дойти до 6 уровня арены',f:s=>s.ar.lv>=6},{id:'b2',n:'Убийца боссов',d:'Дойти до 11 уровня арены',f:s=>s.ar.lv>=11}];
 /* ручки темпа игры: PRICE_K — множитель всех цен, XPK — множитель опыта на уровень. Игра слишком лёгкая: увеличь, слишком тяжёлая: уменьши */
 const PRICE_K=6,XPK=2;
-const EGGB=.5,RB0=1e12,ECO_V=3;
+const EGGB=.5,RB0=1e12,ECO_V=4;   // ECO_V — номер сезона: меньше этого числа в сохранении = старый сезон, прогресс обнуляется (вайп)
 const defaults={ar:{lv:1,fe:0,up:{},hurt:0},daily:{d:'',st:0},bg:'farm',bgs:{farm:1},boosts:{},pas:{},ludo:{net:0,peak:0,games:0,wins:0,big:0,pend:0},sem:0,ev:0,tot:0,run:0,taps:0,gold:0,items:{},sk:{def:1},skin:'def',eggs:0,reb:0,ach:{},track:'phonk',vol:.7,sfx:true,last:Date.now(),level:1,xp:0,gear:{},equipped:{}};
 let s={...defaults};
 try{const raw=localStorage.getItem('petukh_v2');if(raw){const saved=JSON.parse(raw);if(saved&&typeof saved==='object'&&!Array.isArray(saved)){s={...defaults,...saved};s.ar={...defaults.ar,...(saved.ar&&typeof saved.ar==='object'?saved.ar:{})}}}}catch(e){console.warn('Save read error:',e)}
@@ -499,8 +499,8 @@ for(const key of ['items','sk','ach','gear','equipped','bgs','boosts','pas'])if(
 if(!s.ar.up||typeof s.ar.up!=='object')s.ar.up={};
 s.ludo={net:0,peak:0,games:0,wins:0,big:0,pend:0,...(s.ludo&&typeof s.ludo==='object'&&!Array.isArray(s.ludo)?s.ludo:{})};for(const k of Object.keys(s.ludo))if(!Number.isFinite(+s.ludo[k]))s.ludo[k]=0;
 if(!Number.isFinite(+s.ar.lv)||+s.ar.lv<1)s.ar.lv=1;
-/* пересчёт экономики: старые сохранения начинают забег заново, уровень, опыт, арена и рейтинг остаются */
-if((+s.ev||0)<ECO_V){if((+s.tot||0)>0||Object.keys(s.items).length){s.sem=500;s.run=0;s.items={};s.pas={};s.sk={def:1};s.skin='def';s.gear={};s.equipped={};s.bgs={farm:1};s.bg='farm';s.boosts={};s.eggs=Math.min(3,Math.max(0,Math.floor(+s.eggs||0)));s.ludo.net=0;s.ludo.peak=0;s.ludo.pend=0;s.ecoMig=1}s.ev=ECO_V;delete s.upg}
+/* ВАЙП: сохранение старого сезона заменяется чистым (настройки звука и музыки остаются) */
+if((+s.ev||0)<ECO_V){const had=(+s.tot||0)>0||(+s.taps||0)>0||Object.keys(s.items).length>0,keep={track:s.track,vol:s.vol,sfx:s.sfx,mOff:s.mOff};s={...JSON.parse(JSON.stringify(defaults)),last:Date.now()};for(const k in keep)if(keep[k]!==undefined)s[k]=keep[k];s.ev=ECO_V;if(had)s.ecoMig=1}
 if(!Number.isFinite(+s.ar.fe)||+s.ar.fe<0)s.ar.fe=0;
 if(!SK.some(k=>k.id===s.skin))s.skin='def';
 if(!s.sk.def)s.sk.def=1;
@@ -961,7 +961,7 @@ const ratingOf=u=>Math.round(250*Math.log10(1+u.tot)+40*u.level+80*u.arlv+5*Math
 function myStats(){const mb=s.mgBest||{},ld=s.ludo||{};return{ludo:{games:ld.games||0,wins:ld.wins||0,net:ld.net||0},tot:s.tot,level:s.level,taps:s.taps,arlv:s.ar.lv,wins:s.ar.wins||0,jump:Math.min(5000,mb.jump||0),egg:Math.min(800,mb.egg||0),skins:Object.keys(s.sk||{}).length,gear:Object.keys(s.gear||{}).length}}
 function myValue(board){const u=myStats();return{ludo:u.ludo.games,total:ratingOf(u),level:u.level,semki:u.tot,taps:u.taps,arena_level:u.arlv,arena_wins:u.wins,jump:u.jump,egg:u.egg}[board]}
 function myLook(){return{skin:s.skin,stage:stageOf(s.level),worn:Object.values(s.equipped||{})}}
-function snapshot(){const mb=s.mgBest||{};return{v:1,ludo:{games:(s.ludo||{}).games||0,wins:(s.ludo||{}).wins||0,net:(s.ludo||{}).net||0},tot:s.tot,level:s.level,taps:s.taps,arLv:s.ar.lv,wins:s.ar.wins||0,jump:Math.min(5000,mb.jump||0),egg:Math.min(800,mb.egg||0),plays:s.mgPlays||0,eggs:s.eggs,ach:Object.keys(s.ach||{}).length,items:s.items,skins:Object.keys(s.sk||{}),gear:Object.keys(s.gear||{}),skin:s.skin,worn:Object.values(s.equipped||{})}}
+function snapshot(){const mb=s.mgBest||{};return{v:1,ev:s.ev,ludo:{games:(s.ludo||{}).games||0,wins:(s.ludo||{}).wins||0,net:(s.ludo||{}).net||0},tot:s.tot,level:s.level,taps:s.taps,arLv:s.ar.lv,wins:s.ar.wins||0,jump:Math.min(5000,mb.jump||0),egg:Math.min(800,mb.egg||0),plays:s.mgPlays||0,eggs:s.eggs,ach:Object.keys(s.ach||{}).length,items:s.items,skins:Object.keys(s.sk||{}),gear:Object.keys(s.gear||{}),skin:s.skin,worn:Object.values(s.equipped||{})}}
 async function api(path,opt={},tries=2){const c=new AbortController(),to=setTimeout(()=>c.abort(),25000);try{const r=await fetch(API_URL+path,{...opt,signal:c.signal,headers:{Authorization:'tma '+initData,...(opt.body?{'Content-Type':'application/json'}:{})}});const j=await r.json().catch(()=>({}));return{s:r.status,j}}catch(e){if(tries>1)return api(path,opt,tries-1);return{s:0,j:{}}}finally{clearTimeout(to)}}
 async function syncNow(force){if(!API_URL||!apiOk()||!initData||syncing)return;const n=Date.now();if(!force&&n-lastSync<30000)return;syncing=true;lastSync=n;try{const r=await api('/api/sync',{method:'POST',body:JSON.stringify(snapshot())});if(r.s===200)lbCache={}}finally{syncing=false}}
 function demoData(board){const names=['@petuh_king','@kuryatnik','@gopnik_gena','@lyubitel_semok','@fonk_petuh','@babka_zina','@cock_a_doodle','@yaichko','@big_bird_77','@koko_boss','@petya_petuh','@semechka','@sigma_rooster','@mama_kury','@bro_rooster'];
@@ -1055,7 +1055,7 @@ offlineReturn((Date.now()-s.last)/1000);
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}if(!hiddenAt)return;const sec=(Date.now()-hiddenAt)/1000;hiddenAt=0;lt=Date.now();offlineReturn(sec);s.last=Date.now();save()});
 {const td=new Date().toISOString().slice(0,10);if(s.daily.d!==td){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);s.daily.st=s.daily.d===y?s.daily.st+1:1;s.daily.d=td;const g=Math.floor((300+P.auto*60+P.tap*40)*Math.min(s.daily.st,7));addSem(g);setTimeout(()=>toast('🎁 Ежедневный бонус · день '+s.daily.st+': +'+fmt(g)),900)}}
-if(s.ecoMig){delete s.ecoMig;setTimeout(()=>toast('⚖ Экономика пересчитана: прогресс магазина сброшен, уровень, арена и рейтинг сохранены'),1800)}
+if(s.ecoMig){delete s.ecoMig;setTimeout(()=>toast('🔄 Новый сезон: все начинают с нуля. Удачи, петух!'),1800)}
 applyBg();skinApply();updateFallbackLook();render();cloudSave({now:true});ui();updateMusicButton();goldTimer();requestAnimationFrame(loop);
 setInterval(()=>{s.last=Date.now();save()},5000);
 addEventListener('beforeunload',()=>{s.last=Date.now();save()});
@@ -1087,7 +1087,7 @@ addEventListener('beforeunload',()=>{s.last=Date.now();save()});
    var j=keys.map(function(k){return typeof vals[k]==='string'?vals[k]:''}).join('');if(j.length!==m.len||crc(j)!==m.crc)return;
    var cloud=JSON.parse(j);if(!cloud||typeof cloud!=='object'||!isFinite(cloud.tot)||!(cloud.level>=1))return;
    var raw=localStorage.getItem('petukh_v2'),loc=raw?JSON.parse(raw):null,lt=loc&&Number(loc.tot)||0;
-   if(Number(cloud.tot)>lt){cloud.last=Math.min(Date.now(),Number(m.t)>0?Number(m.t):Date.now());localStorage.setItem('petukh_v2',JSON.stringify(cloud))}   // в облаке прогресса больше: берём его
+   if(Number(cloud.ev||0)>=4&&Number(cloud.tot)>lt){cloud.last=Math.min(Date.now(),Number(m.t)>0?Number(m.t):Date.now());localStorage.setItem('petukh_v2',JSON.stringify(cloud))}   // в облаке прогресса больше: берём его
   }catch(e){}
  })().then(go,go);
 })();
