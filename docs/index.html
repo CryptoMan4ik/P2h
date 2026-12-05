@@ -420,7 +420,7 @@ const SHOP=[
 /* пассив: что происходит, пока тебя нет. rate = доля дохода в сек, cap = сколько часов копится, tap = автотапы в простое */
 const PAS=[
 {id:'rate',n:'Эффективность простоя',i:'📈',max:10,cs:[5000,70000,1000000,14000000,200000000,2800000000,40000000000,560000000000,7800000000000,110000000000000],d:'+5% к доходу, пока тебя нет'},
-{id:'cap',n:'Вместимость фермы',i:'🕓',max:9,cs:[20000,320000,5000000,82000000,1300000000,21000000000,340000000000,5400000000000,86000000000000],d:'+2 часа накопления'},
+{id:'cap',n:'Вместимость фермы',i:'🕓',max:18,cs:[20000,74000,270000,1000000,3700000,14000000,50000000,190000000,680000000,2500000000,9300000000,34000000000,130000000000,470000000000,1700000000000,6300000000000,23000000000000,86000000000000],d:'+1 час накопления'},
 {id:'tap',n:'Ночной тапальщик',i:'👆',max:5,cs:[5000000,280000000,16000000000,880000000000,49000000000000],d:'+0.1 тапа в секунду в простое'}];
 
 const SK=[
@@ -488,6 +488,8 @@ const AC_=[
 {id:'a7',n:'Модник',d:'Купить 3 скина',f:s=>Object.keys(s.sk).length>=4},
 {id:'a8',n:'Адидасный',d:'25 уровень Адидаса',f:s=>(s.items.adi||0)>=25},
 {id:'a9',n:'Феникс',d:'Первое перерождение',f:s=>s.reb>=1},{id:'c1',n:'Коллекционер',d:'10 скинов',f:s=>Object.keys(s.sk).length>=10},{id:'c2',n:'Стилист',d:'10 вещей одежды',f:s=>Object.keys(s.gear).length>=10},{id:'c3',n:'Хозяин курятника',d:'10 видов предметов в магазине',f:s=>Object.keys(s.items).filter(k=>s.items[k]>0).length>=10},{id:'b1',n:'Боец',d:'Дойти до 6 уровня арены',f:s=>s.ar.lv>=6},{id:'b2',n:'Убийца боссов',d:'Дойти до 11 уровня арены',f:s=>s.ar.lv>=11}];
+/* ручки темпа игры: PRICE_K — множитель всех цен, XPK — множитель опыта на уровень. Игра слишком лёгкая: увеличь, слишком тяжёлая: уменьши */
+const PRICE_K=6,XPK=2;
 const EGGB=.5,RB0=1e12,ECO_V=3;
 const defaults={ar:{lv:1,fe:0,up:{},hurt:0},daily:{d:'',st:0},bg:'farm',bgs:{farm:1},boosts:{},pas:{},ludo:{net:0,peak:0,games:0,wins:0,big:0,pend:0},sem:0,ev:0,tot:0,run:0,taps:0,gold:0,items:{},sk:{def:1},skin:'def',eggs:0,reb:0,ach:{},track:'phonk',vol:.7,sfx:true,last:Date.now(),level:1,xp:0,gear:{},equipped:{}};
 let s={...defaults};
@@ -511,7 +513,7 @@ const save=()=>{try{localStorage.setItem('petukh_v2',JSON.stringify(s))}catch(e)
 
 
 let P={},combo=0,lastTap=0,tab='shop';
-const xpNeed=l=>Math.floor(400+Math.pow(l,1.7)*120);
+const xpNeed=l=>Math.floor((400+Math.pow(l,1.7)*120)*XPK);
 function gainXP(n){if(!Number.isFinite(n)||n<=0)return; s.xp+=Math.floor(n);let leveled=false;while(s.xp>=xpNeed(s.level)){s.xp-=xpNeed(s.level);s.level++;const rw=lvlReward(s.level);addSem(rw.sem);s.ar.fe+=rw.fe;let ex='';if(s.level%5==0){const nb=Date.now();s.boosts.b1=Math.min(nb+1800e3,Math.max(nb,s.boosts.b1||0)+180e3);ex=' · +3 мин ⚡ Золотые пальцы';calc()}leveled=true;toast('⬆ Уровень '+s.level+'! +'+fmt(rw.sem)+' 🌻 +'+rw.fe+' 🪶'+ex);}if(leveled){save();const ns=stageOf(s.level);if(ns!==lastStage){lastStage=ns;updateFallbackLook();battleSig='';toast('🐣 Эволюция: '+STAGE_NAMES[ns]+'!');sfx('skin')}}}
 function gearBonus(){return Object.values(s.equipped).reduce((v,id)=>v+(GEAR.find(g=>g.id===id)?.b||0),0)}
 function calc(){let cb=1,a=0,cm=1,am=1;
@@ -519,11 +521,11 @@ for(const i of SHOP){const l=s.items[i.id]||0;if(i.t=='c')cb+=i.v*l;else if(i.t=
 let cx=1,ax=1,cr=.05,gd=1,cmb=30;
 am+=Math.min(1,(s.ar.lv-1)*.02)+s.eggs*EGGB+Object.keys(s.ach).length*.02+(SK.find(k=>k.id==s.skin)||SK[0]).b+gearBonus();
 const nw=Date.now(),bo=k=>(s.boosts[k]||0)>nw,bm=bo('b4')?1.5:1;P={tap:cb*cm*cx*am*bm*(bo('b1')?2:1),auto:a*ax*am*bm*(bo('b2')?2:1),cr:Math.min(.8,cr+(bo('b3')?.3:0)),gd,cmb,tap0:cb*cm*cx*am,auto0:a*ax*am,mt:cx*am,ma:ax*am,mc:cb*cx*am}}
-const cost=i=>Math.floor(i.b*Math.pow(i.m,s.items[i.id]||0));
+const cost=i=>Math.floor(i.b*Math.pow(i.m,s.items[i.id]||0)*PRICE_K);
 /* пассив (доход, пока тебя нет) и награды за уровень */
 const pasLv=id=>{const q=PAS.find(x=>x.id==id);return Math.min(q.max,Math.max(0,Math.floor(+s.pas[id]||0)))};
-const offRate=()=>Math.min(.75,.25+.05*pasLv('rate')),offCapH=()=>4+2*pasLv('cap'),offTapPS=()=>.1*pasLv('tap');
-const pasCost=q=>q.cs[pasLv(q.id)];
+const offRate=()=>Math.min(.75,.25+.05*pasLv('rate')),offCapH=()=>4+pasLv('cap'),offTapPS=()=>.1*pasLv('tap');
+const pasCost=q=>q.cs[pasLv(q.id)]*PRICE_K;
 const offGain=sec=>Math.min(sec,offCapH()*3600)*offRate()*((P.auto0||0)+offTapPS()*(P.tap0||0));
 const lvlReward=L=>({sem:Math.floor(100*L+(P.tap0||1)*(20+L)+(P.auto0||0)*30),fe:1+Math.floor(L/5)});
 const fmt=n=>{n=Math.floor(n);if(n<1e3)return''+n;const u=['K','M','B','T','Qa','Qi','Sx','Sp','Oc'];let k=-1;while(n>=1e3&&k<8){n/=1e3;k++}return(n<10?n.toFixed(1).replace(/\.0$/,''):Math.floor(n))+u[k]};
@@ -603,7 +605,7 @@ const FALLBACK_LOOKS={
  neon:{b:'#2a1b4d',l:'#6a3fb5',w:'#1c1236',m:'#38f5d5',t:'#16102c',cb:'#ff3d9a',lg:'#7a4fd0',bk:'#38f5d5',gl:'#b04dff'},
  cyber:{b:'#394457',l:'#7e8ca3',w:'#222b3a',m:'#7df9ff',t:'#10151f',cb:'#ff2e63',lg:'#9aa7ba',bk:'#7df9ff',gl:'#46e6ff'},sunny:{b:'#ffd23f',l:'#fff2a8',w:'#f08a24',m:'#ffe27a',t:'#d9541e',cb:'#e63946',lg:'#e8a21c',bk:'#ff9f1c'},cherry:{b:'#8c1c3a',l:'#d8506f',w:'#5c1027',m:'#ff8aa5',t:'#2a0a14',cb:'#ff4d6d',lg:'#b86a7a',bk:'#f2b8c6'},mint:{b:'#8fe3c2',l:'#d8fbec',w:'#4fb893',m:'#b8ffe6',t:'#2c7a68',cb:'#ff7a9c',lg:'#4fb893',bk:'#ffd166'},ocean:{b:'#2f7fd1',l:'#79c0ff',w:'#1b4f93',m:'#7df9ff',t:'#0f3560',cb:'#ff6b6b',lg:'#3aa7c9',bk:'#ffd166'},choco:{b:'#6b3f26',l:'#a8714a',w:'#43251a',m:'#e0b087',t:'#2a150d',cb:'#c0392b',lg:'#8a5a38',bk:'#e0a23a'},ice:{b:'#cfeeff',l:'#ffffff',w:'#8ecbe8',m:'#e8fbff',t:'#6aa8cc',cb:'#6fa8dc',lg:'#8ecbe8',bk:'#b7e3f5',gl:'#9fe3ff'},toxic:{b:'#7ed321',l:'#c8f56a',w:'#4a8f0f',m:'#e8ff3d',t:'#6a1fb0',cb:'#d4259e',lg:'#4a8f0f',bk:'#e8ff3d',gl:'#9dff3d'},sakura:{b:'#ffd3e2',l:'#fff0f6',w:'#f4a3c0',m:'#ffffff',t:'#d47aa0',cb:'#ff5c8a',lg:'#e89ab5',bk:'#ffb6c9'},lava:{b:'#2a1c1c',l:'#5a3a32',w:'#140c0c',m:'#ff8a1f',t:'#7a1d0a',cb:'#ff3d00',lg:'#ff6a1f',bk:'#ff8a1f',gl:'#ff5a1f'},obsid:{b:'#1a1428',l:'#3b2f5c',w:'#0d0a16',m:'#b04dff',t:'#2a1a4a',cb:'#7a2cff',lg:'#5a3fa0',bk:'#b04dff',gl:'#8a3dff'},rainbow:{b:'#ff7a7a',l:'#ffe0a0',w:'#4cc9f0',m:'#ffe066',t:'#7b2cff',cb:'#ff4d9a',lg:'#4cd964',bk:'#ffb703',gl:'#ffffff'},galaxy:{b:'#1b1f4d',l:'#4c52b8',w:'#0e1130',m:'#ffd6ff',t:'#2a1b6a',cb:'#ff8adf',lg:'#7a7ad0',bk:'#ffe066',gl:'#a98bff'},gold:{b:'#f2c14e',l:'#fff1b8',w:'#c9962a',m:'#fff6d4',t:'#8a5a12',cb:'#c0392b',lg:'#d9a833',bk:'#ffe27a',gl:'#ffd45c'}
 };
-const STAGES=[1,3,6,10,15,21],STAGE_NAMES=['Цыплёнок','Петушок','Молодой петух','Боевой петух','Альфа-петух','Король-петух'];
+const STAGES=[1,5,12,22,35,50],STAGE_NAMES=['Цыплёнок','Петушок','Молодой петух','Боевой петух','Альфа-петух','Король-петух'];
 const stageOf=l=>{let r=0;STAGES.forEach((m,k)=>{if(l>=m)r=k});return r};
 let lastStage=stageOf(s.level);
 const GEO=[
@@ -682,7 +684,7 @@ function paintBattle(E){const host=document.getElementById('battle3d');if(!host)
 function evoHTML(){const cur=stageOf(s.level),w=new Set(Object.values(s.equipped||{}));return '<div class="pad"><b>🧬 Эволюция петуха</b><small>Модель растёт вместе с уровнем, а скины и одежда подстраиваются под каждую форму.</small><div class="grid" style="padding:0">'+STAGES.map((m,i)=>`<div class="card ${i==cur?'eq':''}" style="min-height:0;align-items:center;text-align:center;${i>cur?'opacity:.55':''}"><div style="width:100%;height:112px">${birdSvg(s.skin,w,'e'+i,'evo-svg',false,i)}</div><b>${STAGE_NAMES[i]}</b><small>${i<=cur?'Открыто':'с уровня '+m}</small></div>`).join('')+'</div></div>'}
 window.triggerBattleHit=who=>{const el=document.querySelector(who=='enemy'?'.bt-foe':'.bt-you');if(el){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}};
 
-function skinApply(){updateFallbackLook();battleSig='';}
+let skinSyncT=0;function skinApply(){updateFallbackLook();battleSig='';clearTimeout(skinSyncT);skinSyncT=setTimeout(()=>{lbCache={};syncNow(true)},2500)}
 
 function render(){
 if(tab!='ludo')ludoLeave();chrome();
@@ -730,7 +732,9 @@ const BO=[['🐓','Босс Авторитет'],['🐓','Босс Главар�
 const hl=id=>s.ar.up[id]||0,huc=u=>Math.floor(u.b*Math.pow(u.m,hl(u.id)));
 function hero(){const k=1+Math.log10(1+s.tot)*.1,g=Math.pow(1.085,Math.max(0,s.ar.lv-1));return{atk:Math.floor((8+hl('atk')*3)*k*g),hp:Math.floor((80+hl('hp')*30)*k*g),df:Math.min(.7,hl('def')*.04),cr:Math.min(.8,.1+hl('crt')*.02),cd:Math.max(.25,.9-hl('spd')*.05)}}
 let F=null;
-function enemy(l){const b=l%5==0,e=b?BO[(l/5-1)%BO.length]:EN[(l-1)%EN.length],kf=1+Math.log10(1+s.tot)*.1;return{l,e:e[0],n:e[1],b,mhp:Math.floor(25*Math.pow(1.12,l)*(b?2.5:1)*kf),atk:2.3*Math.pow(1.1,l)*(b?1.4:1)*kf,iv:b?1:1.3}}
+const refU=L=>{const F=6*(Math.pow(1.12,L+1)-1.12)/.12*1.25;return Math.log(1+F/62.5)/Math.log(1.32)};   // сколько улучшений в среднем успевает купить игрок к уровню L
+function enemy(l){const b=l%5==0,e=b?BO[(l/5-1)%BO.length]:EN[(l-1)%EN.length],kf=1+Math.log10(1+s.tot)*.1,g=Math.pow(1.085,l-1),u=refU(l),ra=(8+3*u)*kf*g,rh=(80+30*u)*kf*g,hn=Math.min(22,10+l*.6);
+ return{l,e:e[0],n:e[1],b,mhp:Math.floor(ra*hn*(b?2:1)),atk:.075*rh*(b?1.4:1),iv:b?1:1.3}}
 let flog='',flogT=0;const callout=m=>{flog=m;flogT=Date.now()};
 function foeXY(){const e=document.querySelector('.bt-foe')||$('#battle3d');const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.3]}
 function arAct(a){au();const H=hero(),n=Date.now()/1000;
@@ -777,6 +781,7 @@ $('#tabs').innerHTML=G.t.map(t=>`<button class="tab ${t[0]==tab?'on':''}" data-t
 $('#nav').innerHTML=Object.keys(GROUPS).map(k=>`<button class="nv ${k==grp?'on':''}" data-grp="${k}"><i>${GROUPS[k].i}</i><span>${GROUPS[k].n}</span></button>`).join('')}
 $('#nav').onclick=e=>{const b=e.target.closest('[data-grp]');if(!b)return;grp=b.dataset.grp;const G=GROUPS[grp];if(G.t.length&&!G.t.some(x=>x[0]==tab))tab=G.t[0][0];render();window.scrollTo(0,0)};
 const BGS=[{id:'farm',n:'Ферма · вечер',c:0,i:'🌇'},{id:'day',n:'Ферма · день',c:60000,i:'☀️'},{id:'moon',n:'Лунная ночь',c:240000,i:'🌙'},{id:'yard',n:'Двор-колодец',c:1000000,i:'🏢'},{id:'neon',n:'Неон-фонк',c:8000000,i:'🌆'},{id:'space',n:'Космос',c:80000000,i:'🚀'}];
+for(const arr of [SK,GEAR,BGS])for(const x of arr)x.c=Math.round(x.c*PRICE_K);
 const BGC={farm:{s:['#24376b','#f0a35a'],o:[310,110,34,'#ffe3a1'],h:['#3b6b3a','#2c5430'],p:'farm'},day:{s:['#5aa9ff','#cfeaff'],o:[320,80,36,'#fff4a8'],h:['#58a64a','#3f8a3a'],p:'farm'},moon:{s:['#0b1330','#27407a'],o:[300,95,32,'#e9eefc'],h:['#1f3d3a','#16302d'],st:1,p:'farm'},yard:{s:['#3a3d52','#c98a6a'],o:[330,100,26,'#ffd7a0'],h:['#4a4d52','#34363b'],p:'yard'},neon:{s:['#12082b','#7a1fa8'],o:[200,120,50,'#ff4fd8'],h:['#150a30','#0b0520'],st:1,p:'neon'},space:{s:['#030418','#1a1450'],o:[320,100,40,'#7fd1ff'],h:['#1a1a3a','#0c0c24'],st:1,p:'space'}};
 function bgSvg(id,u){const c=BGC[id]||BGC.farm,p=c.p;let o=`<svg viewBox="0 0 400 440" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c.s[0]}"/><stop offset="1" stop-color="${c.s[1]}"/></linearGradient></defs><rect width="400" height="440" fill="url(#sk${u})"/>`;
 if(c.st)for(let i=0;i<30;i++)o+=`<circle cx="${(i*97)%400}" cy="${(i*53)%230}" r="${i%3?1:1.8}" fill="#fff" opacity="${.45+(i%4)*.13}"/>`;else o+='<g fill="#fff" opacity=".5"><ellipse cx="90" cy="90" rx="48" ry="14"/><ellipse cx="128" cy="80" rx="30" ry="12"/><ellipse cx="260" cy="140" rx="42" ry="12"/></g>';
@@ -855,7 +860,7 @@ function boostsHTML(){const n=Date.now();return `<div class="pad"><b>⚡ Акт�
 /* ===== economy helpers ===== */
 let buyQ=1;
 const eggGain=()=>Math.floor(Math.pow(Math.max(0,s.run)/RB0,.5));
-function qBuy(i,q){let lv=s.items[i.id]||0,tot=0,n=0,lim=q=='max'?1e4:q,sm=s.sem;while(n<lim){const c=Math.floor(i.b*Math.pow(i.m,lv));if(sm<c)break;sm-=c;tot+=c;lv++;n++}return n?{n,tot}:{n:0,tot:cost(i)}}
+function qBuy(i,q){let lv=s.items[i.id]||0,tot=0,n=0,lim=q=='max'?1e4:q,sm=s.sem;while(n<lim){const c=Math.floor(i.b*Math.pow(i.m,lv)*PRICE_K);if(sm<c)break;sm-=c;tot+=c;lv++;n++}return n?{n,tot}:{n:0,tot:cost(i)}}
 function itemTexts(i){const lv=s.items[i.id]||0,r=buyQ==1?{n:1,tot:cost(i)}:qBuy(i,buyQ),mt=P.mt||1,ma=P.ma||1,mc=P.mc||1;let d1,d2;
  if(i.t=='c'){d1='+'+fmt(i.v*mt)+' к тапу за ур.';d2='ур. '+lv+' · даёт +'+fmt(i.v*lv*mt)}
  else if(i.t=='cm'){d1='+'+Math.round(i.v*100)+'% к тапу (≈+'+fmt(i.v*mc)+')';d2='ур. '+lv+' · даёт +'+Math.round(i.v*lv*100)+'%'}
@@ -869,7 +874,7 @@ function shopHTML(sec){const types=sec=='sec'?['a']:['c','cm','m'];
 function shopLive(){if(tab!='shop'&&tab!='sec')return;const pn=$('#panel');if(!pn)return;pn.querySelectorAll('[data-a="buy"]').forEach(b=>{const i=SHOP.find(q=>q.id==b.dataset.id);if(!i)return;const x=itemTexts(i),a=b.querySelector('.d1'),c=b.querySelector('.d2'),e=b.querySelector('em');if(a)a.textContent=x.d1;if(c)c.textContent=x.d2;if(e)e.textContent='🌻 '+fmt(x.tot);b.dataset.cost=x.tot});const v=$('#shV');if(v)v.textContent=fmt(tab=='sec'?P.auto:P.tap)}
 function pasCard(q){const l=pasLv(q.id),mx=l>=q.max,c=pasCost(q);let now;
  if(q.id=='rate')now='сейчас '+Math.round(offRate()*100)+'%'+(mx?'':' → '+Math.round(Math.min(.75,.25+.05*(l+1))*100)+'%');
- else if(q.id=='cap')now='сейчас '+offCapH()+' ч'+(mx?'':' → '+(offCapH()+2)+' ч');
+ else if(q.id=='cap')now='сейчас '+offCapH()+' ч'+(mx?'':' → '+(offCapH()+1)+' ч');
  else now='сейчас '+offTapPS().toFixed(1)+'/сек'+(mx?'':' → '+((l+1)*.1).toFixed(1)+'/сек');
  return `<button class="card ${mx?'eq':''}" data-a="pas" data-id="${q.id}" ${mx?'':`data-cost="${c}"`}><div class="top"><i>${q.i}</i><b>${q.n}</b></div><small>${q.d}</small><small>ур. ${l}/${q.max} · ${now}</small>${mx?'<em>✔ МАКС</em>':`<em>🌻 ${fmt(c)}</em>`}</button>`}
 function pasHTML(){const rate=offRate(),capH=offCapH(),tps=offTapPS(),base=P.auto0||0,tv=P.tap0||0,per=rate*(base+tps*tv);
@@ -992,7 +997,7 @@ async function lbLoad(){const seq=++lbSeq,board=lbSel[tab];if(!$('#lbList'))retu
  if(!$('#lbList')||seq!==lbSeq)return;if(data.me)lbAnon=!!data.me.anon;
  const l=$('#lbList');l.textContent='';const rows=Array.isArray(data.rows)?data.rows:[];
  if(!rows.length){lbMsg('Пока никого нет. Стань первым!')}
- rows.forEach(r=>{const mine=data.me&&r.pid===data.me.pid;l.appendChild(lbRow({rank:+r.rank||0,pid:r.pid,look:r.look,value:+r.value||0,name:String(r.name||'Игрок'),uname:String(r.uname||''),ludo:r.ludo||{}},board,mine))});
+ rows.forEach(r=>{const mine=data.me&&r.pid===data.me.pid;l.appendChild(lbRow({rank:+r.rank||0,pid:r.pid,look:mine?myLook():r.look,value:+r.value||0,name:String(r.name||'Игрок'),uname:String(r.uname||''),ludo:r.ludo||{}},board,mine))});
  const m=$('#lbMe');m.textContent='';if(data.me&&data.me.rank&&!rows.some(r=>r.pid===data.me.pid)){const hr=document.createElement('div');hr.className='lbsep';hr.textContent='• • •';m.appendChild(hr);m.appendChild(lbRow({rank:+data.me.rank,pid:data.me.pid,look:myLook(),value:+data.me.value||0,name:lbAnon?'Игрок #'+String(data.me.pid).slice(0,4):myName(),uname:lbAnon?'':myUname(),ludo:myStats().ludo},board,true))}
  const mt=$('#lbMeta');if(mt)mt.textContent=(data.total?'Игроков: '+data.total+' · ':'')+'обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
 setInterval(()=>syncNow(false),45000);document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow(true)});setTimeout(()=>syncNow(true),4000);
