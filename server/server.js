@@ -13,23 +13,25 @@ const MAX_AUTH_AGE=+process.env.MAX_AUTH_AGE||86400,PEPPER=process.env.PEPPER||B
 const FIRST_MAX_TOT=+process.env.FIRST_MAX_TOT||5e15,MIN_SYNC_MS=+process.env.MIN_SYNC_MS||15000,TAPS_PER_SEC=14,TAPS_MAX=+process.env.TAPS_MAX||28;   // TAPS_MAX: потолок тапов/сек (несколько пальцев), TAPS_PER_SEC: расчётная скорость для оценки дохода
 
 /* ---------- БД: два адаптера с одинаковым интерфейсом ---------- */
-const BOARDS={total:'rating',level:'level',semki:'tot',taps:'taps',arena_level:'arlv',arena_wins:'wins',jump:'jump',egg:'egg'};
-const COLS=['uid','pid','uname','name','look','tot','level','taps','arlv','wins','jump','egg','skins','gear','rating'];
+const BOARDS={total:'rating',level:'level',semki:'tot',taps:'taps',arena_level:'arlv',arena_wins:'wins',jump:'jump',egg:'egg',ludo:'ludo_games'};
+const COLS=['uid','pid','uname','name','look','tot','level','taps','arlv','wins','jump','egg','skins','gear','rating','ludo_games','ludo_wins','ludo_net'];
+/* колонки, добавленные позже: старые базы дополняются ALTER TABLE (ошибку «уже есть» игнорируем) */
+const NEW_COLS=[['ludo_games','INTEGER DEFAULT 0'],['ludo_wins','INTEGER DEFAULT 0'],['ludo_net','REAL DEFAULT 0']];
 const TABLE=(big,real)=>`CREATE TABLE IF NOT EXISTS users(uid TEXT PRIMARY KEY,pid TEXT UNIQUE NOT NULL,uname TEXT DEFAULT '',name TEXT DEFAULT '',anon INTEGER DEFAULT 0,banned INTEGER DEFAULT 0,look TEXT DEFAULT '{}',
 tot ${real} DEFAULT 0,level INTEGER DEFAULT 1,taps ${big} DEFAULT 0,arlv INTEGER DEFAULT 1,wins INTEGER DEFAULT 0,jump INTEGER DEFAULT 0,egg INTEGER DEFAULT 0,skins INTEGER DEFAULT 0,gear INTEGER DEFAULT 0,rating INTEGER DEFAULT 0,created ${big},sync_ms ${big} DEFAULT 0)`;
 const INDEXES=['rating','tot','level','taps','arlv','wins','jump','egg'].map(c=>`CREATE INDEX IF NOT EXISTS i_${c} ON users(${c} DESC)`);
-function makeSqlite(file){const {DatabaseSync}=require('node:sqlite');const db=new DatabaseSync(file);db.exec(TABLE('INTEGER','REAL'));INDEXES.forEach(q=>db.exec(q));
+function makeSqlite(file){const {DatabaseSync}=require('node:sqlite');const db=new DatabaseSync(file);db.exec(TABLE('INTEGER','REAL'));INDEXES.forEach(q=>db.exec(q));for(const [c,d] of NEW_COLS){try{db.exec(`ALTER TABLE users ADD COLUMN ${c} ${d}`)}catch(e){}}
  const get=db.prepare('SELECT * FROM users WHERE uid=?'),up=db.prepare(`INSERT INTO users(${COLS.join(',')},created,sync_ms) VALUES(${COLS.map(c=>'@'+c).join(',')},@now,@now)
   ON CONFLICT(uid) DO UPDATE SET ${COLS.slice(2).map(c=>c+'=@'+c).join(',')},sync_ms=@now`),top={},rk={};
- for(const [b,c] of Object.entries(BOARDS)){top[b]=db.prepare(`SELECT pid,uname,name,anon,look,${c} AS v FROM users WHERE banned=0 AND ${c}>0 ORDER BY ${c} DESC,sync_ms ASC LIMIT ?`);rk[b]=db.prepare(`SELECT 1+COUNT(*) AS r FROM users WHERE banned=0 AND ${c}>?`)}
+ for(const [b,c] of Object.entries(BOARDS)){top[b]=db.prepare(`SELECT pid,uname,name,anon,look,ludo_games,ludo_wins,ludo_net,${c} AS v FROM users WHERE banned=0 AND ${c}>0 ORDER BY ${c} DESC,sync_ms ASC LIMIT ?`);rk[b]=db.prepare(`SELECT 1+COUNT(*) AS r FROM users WHERE banned=0 AND ${c}>?`)}
  const cnt=db.prepare('SELECT COUNT(*) c FROM users WHERE banned=0'),anon=db.prepare('UPDATE users SET anon=? WHERE uid=?');
  return{kind:'sqlite',init:async()=>{},getUser:async uid=>get.get(uid)||null,upsert:async o=>{up.run(o)},top:async(b,l)=>top[b].all(l),rankOf:async(b,v)=>rk[b].get(v).r,count:async()=>cnt.get().c,setAnon:async(uid,v)=>{anon.run(v,uid)}}}
 function makePg(pool){const q=(s,a)=>pool.query(s,a).then(r=>r.rows);
- return{kind:'postgres',init:async()=>{await q(TABLE('BIGINT','DOUBLE PRECISION'));for(const s of INDEXES){try{await q(s)}catch(e){console.warn('index skipped:',e.message)}}},
+ return{kind:'postgres',init:async()=>{await q(TABLE('BIGINT','DOUBLE PRECISION'));for(const [c,d] of NEW_COLS)await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS ${c} ${d}`);for(const s of INDEXES){try{await q(s)}catch(e){console.warn('index skipped:',e.message)}}},
   getUser:async uid=>(await q('SELECT * FROM users WHERE uid=$1',[uid]))[0]||null,
   upsert:async o=>{await q(`INSERT INTO users(${COLS.join(',')},created,sync_ms) VALUES(${COLS.map((_,i)=>'$'+(i+1)).join(',')},$${COLS.length+1},$${COLS.length+1})
    ON CONFLICT(uid) DO UPDATE SET ${COLS.slice(2).map(c=>c+'=EXCLUDED.'+c).join(',')},sync_ms=EXCLUDED.sync_ms`,[...COLS.map(c=>o[c]),o.now])},
-  top:async(b,l)=>q(`SELECT pid,uname,name,anon,look,${BOARDS[b]} AS v FROM users WHERE banned=0 AND ${BOARDS[b]}>0 ORDER BY ${BOARDS[b]} DESC,sync_ms ASC LIMIT $1`,[l]),
+  top:async(b,l)=>q(`SELECT pid,uname,name,anon,look,ludo_games,ludo_wins,ludo_net,${BOARDS[b]} AS v FROM users WHERE banned=0 AND ${BOARDS[b]}>0 ORDER BY ${BOARDS[b]} DESC,sync_ms ASC LIMIT $1`,[l]),
   rankOf:async(b,v)=>+(await q(`SELECT 1+COUNT(*) AS r FROM users WHERE banned=0 AND ${BOARDS[b]}>$1`,[v]))[0].r,
   count:async()=>+(await q('SELECT COUNT(*) AS c FROM users WHERE banned=0'))[0].c,
   setAnon:async(uid,v)=>{await q('UPDATE users SET anon=$1 WHERE uid=$2',[v,uid])}}}
@@ -75,6 +77,7 @@ function validate(sn,prev,now){
  if(!sn.items||typeof sn.items!=='object'||Array.isArray(sn.items))bad('items');
  let spent=0;const items={};
  for(const [id,lv] of Object.entries(sn.items)){const it=ITEM_BY.get(id);if(!it)bad('item id');const l=int(lv,0,400,'item lvl');items[id]=l;if(l>0)spent+=it.b*(Math.pow(it.m,l)-1)/(it.m-1)}
+ const ld=sn.ludo&&typeof sn.ludo==='object'?sn.ludo:{};const lgames=int(ld.games??0,0,1e8,'ludo games'),lwins=int(ld.wins??0,0,lgames,'ludo wins'),lnet=num(ld.net??0,-1e22,1e22,'ludo net');
  if(!Array.isArray(sn.skins)||sn.skins.length>60||!Array.isArray(sn.gear)||sn.gear.length>80||!Array.isArray(sn.worn)||sn.worn.length>12)bad('cosmetics');
  const skins=[...new Set(sn.skins)],gear=[...new Set(sn.gear)];
  for(const id of skins){const k=SKIN_BY.get(id);if(!k)bad('skin id');spent+=k.c}
@@ -87,9 +90,10 @@ function validate(sn,prev,now){
  if(tot>maxTot)bad('tot growth');
  if(cumXp(level)>taps+wins*(15+2*arlv)+plays*305+300)bad('level');
  if(arlv-1>wins)bad('arena');
+ const lprev=prev&&prev.ludo_games||0;if(dt&&lgames-lprev>dt*2+30)bad('ludo rate');else if(!dt&&lgames>1e6)bad('ludo first');
  if(dt){if(taps-prev.taps>dt*TAPS_MAX+60)bad('taps rate');if(wins-prev.wins>dt/5+3)bad('wins rate')}else if(taps>3e6)bad('taps first');
  const mx=(a,b)=>Math.max(a,b||0);
- const u={tot:mx(tot,prev&&prev.tot),level:mx(level,prev&&prev.level),taps:mx(taps,prev&&prev.taps),arlv:mx(arlv,prev&&prev.arlv),wins:mx(wins,prev&&prev.wins),jump:mx(jump,prev&&prev.jump),egg:mx(egg,prev&&prev.egg),skins:skins.length,gear:gear.length};
+ const u={ludo_games:mx(lgames,prev&&prev.ludo_games),ludo_wins:mx(lwins,prev&&prev.ludo_wins),ludo_net:lnet,tot:mx(tot,prev&&prev.tot),level:mx(level,prev&&prev.level),taps:mx(taps,prev&&prev.taps),arlv:mx(arlv,prev&&prev.arlv),wins:mx(wins,prev&&prev.wins),jump:mx(jump,prev&&prev.jump),egg:mx(egg,prev&&prev.egg),skins:skins.length,gear:gear.length};
  u.rating=rating(u);u.look=JSON.stringify({skin:sn.skin,stage:stageOf(u.level),worn});return u}
 
 /* ---------- HTTP ---------- */
@@ -125,7 +129,7 @@ const server=http.createServer(async(req,res)=>{res.req=req;
    if(limited('t:'+uid,40,60000))return send(res,429,{error:'rate'});
    const board=url.searchParams.get('board');if(!Object.hasOwn(BOARDS,board))return send(res,400,{error:'board'});
    const lim=Math.min(100,Math.max(1,parseInt(url.searchParams.get('limit'),10)||50));
-   const rows=(await DB.top(board,lim)).map((r,i)=>({rank:i+1,pid:r.pid,name:r.anon?'Игрок #'+r.pid.slice(0,4):(r.uname?'@'+r.uname:(r.name||'Игрок')),look:safeJson(r.look),value:Number(r.v)}));
+   const rows=(await DB.top(board,lim)).map((r,i)=>({rank:i+1,pid:r.pid,name:r.anon?'Игрок #'+r.pid.slice(0,4):(r.name||'Игрок'),uname:r.anon?'':(r.uname||''),look:safeJson(r.look),value:Number(r.v),ludo:{games:Number(r.ludo_games)||0,wins:Number(r.ludo_wins)||0,net:Number(r.ludo_net)||0}}));
    let me=null;if(prev){const v=Number(prev[BOARDS[board]]);me={pid,anon:!!prev.anon,value:v,rank:v>0?await DB.rankOf(board,v):null}}
    return send(res,200,{board,rows,me,total:await DB.count()})}
   return send(res,404,{error:'not found'});

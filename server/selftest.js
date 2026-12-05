@@ -28,8 +28,8 @@ ready().then(()=>server.listen(0,async()=>{const base='http://127.0.0.1:'+server
  r=await call('/api/sync',{method:'POST',init:ia,body:snap({tot:2e20})});t('читер: рост семок быстрее возможного -> 422',r.s===422);
  await new Promise(r=>setTimeout(r,450));
  r=await call('/api/sync',{method:'POST',init:ib,body:snap({tot:9e6,level:6,taps:6000,jump:300})});t('второй игрок -> 200',r.s===200);
- r=await call('/api/top?board=total',{init:ia});t('топ: 2 игрока, лидер — Боря',r.s===200&&r.j.rows.length===2&&r.j.rows[0].rank===1&&/@borya_pro/.test(r.j.rows[0].name)&&r.j.rows[0].value>r.j.rows[1].value);
- t('топ: ник с @ и имя очищено от <>',r.j.rows[0].name==='@borya_pro'&&r.j.rows.every(x=>!/[<>]/.test(x.name)));
+ r=await call('/api/top?board=total',{init:ia});t('топ: 2 игрока, лидер — Боря',r.s===200&&r.j.rows.length===2&&r.j.rows[0].rank===1&&/borya_pro/.test(r.j.rows[0].uname)&&r.j.rows[0].value>r.j.rows[1].value);
+ t('топ: ник с @ и имя очищено от <>',r.j.rows[0].uname==='borya_pro'&&r.j.rows.every(x=>!/[<>]/.test(x.name)));
  t('топ: tg id не светится',!JSON.stringify(r.j).includes('1001')&&!JSON.stringify(r.j).includes('1002'));
  t('топ: есть мой ранг',r.j.me&&r.j.me.rank===2);
  r=await call('/api/top?board=jump',{init:ia});t('топ прыжков',r.s===200&&r.j.rows[0].value===300);
