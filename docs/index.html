@@ -292,6 +292,12 @@ body{background:linear-gradient(180deg,#2b1d13,#120b07)!important;font-family:Nu
 .btn[disabled]{opacity:.45}
 .wb{position:fixed;inset:0;z-index:8000;background:rgba(5,4,12,.72);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.wbox{max-width:340px;width:100%;padding:22px 18px;border-radius:26px;background:linear-gradient(160deg,#2b2347,#171329);border:1px solid rgba(255,255,255,.2);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}.wbox .wt{font-size:22px;font-weight:900;color:#ffe27a}.wbox .wn{font-size:36px;font-weight:900;color:#c6ff3d;margin:10px 0}.wbox small{display:block;color:#b6a9d2;margin:5px 0}.wbox .row{justify-content:center;margin-top:14px}
 .tabs .tab{padding:12px 2px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbrow{grid-template-columns:34px 54px minmax(0,1fr) auto!important;align-items:center!important}
+.lbrow .inf{min-width:0}.lbrow .nm{white-space:normal!important;overflow:visible!important;word-break:break-word;line-height:1.15;font-size:15px}
+.lbrow .un{font-size:12px;opacity:.72;font-weight:600;word-break:break-all}.lbrow .sub{font-size:12px;opacity:.85;margin-top:2px}
+.lbrow .vl{font-size:14px;text-align:right;max-width:38vw;white-space:normal!important;line-height:1.15}
+.pad.ctr{justify-content:center;min-height:calc(100dvh - 330px)}
+.pad.lud{gap:6px}.pad.lud .row{gap:5px;flex-wrap:nowrap}.pad.lud .row .btn{padding:7px 3px;font-size:13px;flex:1 1 0;min-width:0}.pad.lud .lr{max-width:62px;font-size:34px}.pad.lud .lmines .lm{font-size:24px}
 </style><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet"><script src="https://telegram.org/js/telegram-web-app.js"></script></head><body>
 <div class="app" id="app">
 <div class="hd"><h1>🐓 ФОНК-ПЕТУХ 2077</h1></div>
@@ -689,7 +695,7 @@ else if(tab=='skin')h='<div class="grid">'+SK.map(k=>{const own=s.sk[k.id];retur
 else if(tab=='ward')h='<div class="pad"><b>👕 Гардероб · экипировка</b><small>Покупай вещи и надевай их. Бонусы складываются с бонусами скина.</small><div class="grid" style="padding:0">'+GEAR.map(g=>card(s.gear[g.id]?'equip':'gear',g.id,g.i,g.n,g.slot+' · '+g.d,s.gear[g.id]?(s.equipped[g.slot]==g.id?'✔ Надето':'Надеть'):'Купить',s.gear[g.id]?null:g.c,s.equipped[g.slot]==g.id?'eq':'')).join('')+'</div></div>';
 else if(tab=='inv'){const owned=GEAR.filter(g=>s.gear[g.id]);h='<div class="pad"><b>🎒 Инвентарь</b><small>Предметов одежды: '+owned.length+' / '+GEAR.length+'</small>'+(owned.length?owned.map(g=>'<div class="gear-slot"><span class="ico">'+g.i+'</span><div style="flex:1"><b>'+g.n+'</b><small>'+g.slot+' · '+g.d+(s.equipped[g.slot]==g.id?' · Сейчас надето':'')+'</small></div><button class="btn '+(s.equipped[g.slot]==g.id?'off':'')+'" data-a="equip" data-id="'+g.id+'">'+(s.equipped[g.slot]==g.id?'Снять':'Надеть')+'</button></div>').join(''):'<small>Пока пусто. Загляни в гардероб.</small>')+'</div>'}
 else if(tab=='level'){const need=xpNeed(s.level);h='<div class="pad"><b>📈 Уровень игрока</b><div class="xp-head"><span>Уровень '+s.level+'</span><span>'+fmt(s.xp)+' / '+fmt(need)+' XP</span></div><div class="xp-track"><div class="xp-fill" style="width:'+Math.min(100,s.xp/need*100)+'%"></div></div><p>За каждый уровень — семечки и перья. Награда растёт вместе с твоим доходом. Каждый 5-й уровень дополнительно даёт 3 минуты «Золотых пальцев». Опыт идёт за тапы и победы на арене.</p>'+[1,2,3,4,5].map(k=>{const L=s.level+k,r=lvlReward(L);return '<div class="gear-slot"><span class="ico">'+(L%5==0?'🎁':'🏅')+'</span><div><b>Уровень '+L+'</b><small>🌻 '+fmt(r.sem)+' · 🪶 '+r.fe+(L%5==0?' · +3 мин ⚡':'')+'</small></div></div>'}).join('')+'<div class="gear-slot"><span class="ico">👊</span><div><b>Всего тапов</b><small>'+fmt(s.taps)+'</small></div></div></div>'}
-else if(tab=='ar')h=arHTML();else if(tab=='bg')h=bgHTML();else if(tab=='lbAll'||tab=='lbClick'||tab=='lbArena')h=lbHTML();else if(tab=='jump'||tab=='egg')h=mgHTML(tab);else if(tab=='ach')h='<div class="grid">'+AC_.map(a=>card('','',s.ach[a.id]?'🏆':'🔒',a.n,a.d,'+2% ко всему','','ach '+(s.ach[a.id]?'ok':''))).join('')+'</div>';
+else if(tab=='ar')h=arHTML();else if(tab=='bg')h=bgHTML();else if(tab=='lbAll'||tab=='lbClick'||tab=='lbArena'||tab=='lbLudo')h=lbHTML();else if(tab=='jump'||tab=='egg')h=mgHTML(tab);else if(tab=='ach')h='<div class="grid">'+AC_.map(a=>card('','',s.ach[a.id]?'🏆':'🔒',a.n,a.d,'+2% ко всему','','ach '+(s.ach[a.id]?'ok':''))).join('')+'</div>';
 else{const g=eggGain();
 h=`<div class="pad"><b>🎵 Музыка</b><div class="row">${Object.keys(TR).map(k=>`<button class="btn ${s.track==k?'':'off'}" data-a="track" data-id="${k}">${TR[k].n}</button>`).join('')}</div>
 <b>🔊 Громкость музыки</b><input type="range" id="vol" min="0" max="1" step=".05" value="${s.vol}">
@@ -722,9 +728,9 @@ const HU=[{id:'atk',n:'Клюв',i:'🗡',d:'+3 к атаке',b:10,m:1.32},{id:
 const EN=[['🐓','Петух-гопник'],['🐓','Петух в Адидасе'],['🐓','Петух-качок'],['🐓','Петух-рэпер'],['🐓','Молодой задиристый петух'],['🐓','Чёрный петух с района'],['🐓','Петух-боксёр'],['🐓','Рыжий охранник'],['🐓','Петух-бизнесмен'],['🐓','Главный на районе']];
 const BO=[['🐓','Босс Авторитет'],['🐓','Босс Главарь Адидаса'],['🐓','Босс Петух-олигарх'],['🐓','Босс Пернатый качок'],['🐓','Король курятника']];
 const hl=id=>s.ar.up[id]||0,huc=u=>Math.floor(u.b*Math.pow(u.m,hl(u.id)));
-function hero(){const k=1+Math.log10(1+s.tot)*.1;return{atk:Math.floor((8+hl('atk')*3)*k),hp:Math.floor((80+hl('hp')*30)*k),df:Math.min(.7,hl('def')*.04),cr:Math.min(.8,.1+hl('crt')*.02),cd:Math.max(.25,.9-hl('spd')*.05)}}
+function hero(){const k=1+Math.log10(1+s.tot)*.1,g=Math.pow(1.085,Math.max(0,s.ar.lv-1));return{atk:Math.floor((8+hl('atk')*3)*k*g),hp:Math.floor((80+hl('hp')*30)*k*g),df:Math.min(.7,hl('def')*.04),cr:Math.min(.8,.1+hl('crt')*.02),cd:Math.max(.25,.9-hl('spd')*.05)}}
 let F=null;
-function enemy(l){const b=l%5==0,e=b?BO[(l/5-1)%BO.length]:EN[(l-1)%EN.length];return{l,e:e[0],n:e[1],b,mhp:Math.floor(20*Math.pow(1.18,l)*(b?3:1)),atk:3*Math.pow(1.14,l)*(b?1.5:1),iv:b?1:1.3}}
+function enemy(l){const b=l%5==0,e=b?BO[(l/5-1)%BO.length]:EN[(l-1)%EN.length];return{l,e:e[0],n:e[1],b,mhp:Math.floor(25*Math.pow(1.12,l)*(b?2.5:1)),atk:2.3*Math.pow(1.1,l)*(b?1.4:1),iv:b?1:1.3}}
 let flog='',flogT=0;const callout=m=>{flog=m;flogT=Date.now()};
 function foeXY(){const e=document.querySelector('.bt-foe')||$('#battle3d');const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.3]}
 function arAct(a){au();const H=hero(),n=Date.now()/1000;
@@ -736,7 +742,7 @@ if(a=='spur'){if(n<F.cs)return;F.cs=n+4;const d=Math.floor(H.atk*3.2*(.9+Math.ra
 if(a=='blk'){if(n<F.cb)return;F.cb=n+3;F.blk=n+.9;sfx('blk');callout('🛡 Блок!')}
 if(a=='ult'){if(F.ult<100)return;F.ult=0;const d=Math.floor(H.atk*8);F.hp-=d;F.php=Math.min(F.pm,F.php+F.pm*.3);sfx('ult');shake(12);if(window.triggerBattleHit)window.triggerBattleHit('enemy');callout('🔊 ФОНК-УЛЬТА! -'+fmt(d))}
 chk()}
-function chk(){if(F.over)return;if(F.hp<=0){const l=F.L,fe=Math.ceil(5*Math.pow(1.15,l))*(F.E.b?3:1),adv=l==s.ar.lv,k=adv?1:.5,sm=Math.floor((P.tap*10*l+P.auto*20)*k),f2=Math.ceil(fe*k),xp=15+F.L*2;s.ar.fe+=f2;s.ar.wins=(s.ar.wins||0)+1;addSem(sm);gainXP(xp);if(adv)s.ar.lv++;F.over=1;F.win=1;F.res={fe:f2,sm,xp,adv};sfx('win');hapN('success');if(F.E.b){toast('👑 Босс повержен!')}calc();save()}else if(F.php<=0||(F.tl&&F.tl<=0)){F.over=1;F.win=0;F.res={time:F.php>0};sfx('lose');hapN('error');healStart()}}
+function chk(){if(F.over)return;if(F.hp<=0){const l=F.L,fe=Math.ceil(6*Math.pow(1.12,l))*(F.E.b?3:1),adv=l==s.ar.lv,k=adv?1:.5,sm=Math.floor((P.tap*12*l+P.auto*40)*k),f2=Math.ceil(fe*k),xp=15+F.L*2;s.ar.fe+=f2;s.ar.wins=(s.ar.wins||0)+1;addSem(sm);gainXP(xp);if(adv)s.ar.lv++;F.over=1;F.win=1;F.res={fe:f2,sm,xp,adv};sfx('win');hapN('success');if(F.E.b){toast('👑 Босс повержен!')}calc();save()}else if(F.php<=0||(F.tl&&F.tl<=0)){F.over=1;F.win=0;F.res={time:F.php>0};sfx('lose');hapN('error');healStart()}}
 function arTick(dt){if(!F||F.over)return;const H=hero(),n=Date.now()/1000;F.et-=dt;if(F.tl)F.tl-=dt;
 if(F.et<=.8&&F.n%4==3&&!F.warn){F.warn=1;callout('⚠ ЗАМАХ! Жми БЛОК!');sfx('boss')}
 if(F.et<=0){F.et=F.E.iv;const heavy=F.n%4==3;F.n++;F.warn=0;let d=F.E.atk*(.85+Math.random()*.3)*(1-H.df)*(F.hp<F.E.mhp*.3?1.3:1);if(heavy)d*=2.2;
@@ -764,7 +770,7 @@ paintBattle(E);applyKO();healUI();}
 
 function phonk(x,b,t){if(x==0||x==6||x==10){tone(150,'sine',t,.14,.8,40,mg);tone(ROOT[b]/2,'sine',t,.55,.8,ROOT[b]/4,mg)}if(x==4||x==12)noise(t,.12,.4,1800,'bandpass',0,mg);if(x%2==0||x%4==3)noise(t,.03,.08,9000,'highpass',0,mg);if([0,3,6,10,11,14].includes(x)){tone(562,'square',t,.12,.08,0,mg);tone(845,'square',t,.12,.08,0,mg)}if(x==0||x==8)tone(fq(CH[b][3]+12),'sawtooth',t,.35,.08,0,mg)}
 /* ===== v10: NAV, BACKGROUNDS, HEAL, MINI-GAMES ===== */
-const GROUPS={game:{n:'Игра',i:'🐓',t:[]},shop:{n:'Магазин',i:'🛒',t:[['shop','За тап'],['sec','В секунду'],['pas','Пассив'],['boost','Бусты'],['skin','Скины'],['ward','Одежда'],['bg','Фоны']]},arena:{n:'Арена',i:'⚔️',t:[['ar','Бои'],['jump','Прыжки'],['egg','Яйца'],['ludo','🎰 Лудо']]},top:{n:'Топ',i:'🏆',t:[['lbAll','Общий'],['lbClick','Тапалка'],['lbArena','Арена']]},me:{n:'Профиль',i:'👤',t:[['level','Уровень'],['inv','Инвентарь'],['ach','Ачивки'],['set','Настройки']]}};
+const GROUPS={game:{n:'Игра',i:'🐓',t:[]},shop:{n:'Магазин',i:'🛒',t:[['shop','За тап'],['sec','В секунду'],['pas','Пассив'],['boost','Бусты'],['skin','Скины'],['ward','Одежда'],['bg','Фоны']]},arena:{n:'Арена',i:'⚔️',t:[['ar','Бои'],['jump','Прыжки'],['egg','Яйца'],['ludo','🎰 Лудо']]},top:{n:'Топ',i:'🏆',t:[['lbAll','Общий'],['lbClick','Тапалка'],['lbArena','Арена'],['lbLudo','Лудоманы']]},me:{n:'Профиль',i:'👤',t:[['level','Уровень'],['inv','Инвентарь'],['ach','Ачивки'],['set','Настройки']]}};
 let grp='game';
 function chrome(){const G=GROUPS[grp];$('#home').style.display=grp=='game'?'':'none';$('#topbar').style.display=grp=='game'?'none':'flex';$('#tabs').style.display=G.t.length?'grid':'none';$('#tabs').style.gridTemplateColumns='repeat('+Math.max(1,Math.min(4,G.t.length))+',minmax(0,1fr))';$('#panel').style.display=G.t.length?'':'none';
 $('#tabs').innerHTML=G.t.map(t=>`<button class="tab ${t[0]==tab?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('');
@@ -805,10 +811,10 @@ else{const g=k=='gold';if(g){x.shadowColor='#ffd45c';x.shadowBlur=16}x.fillStyle
 x.restore()}
 function mgBg(x,W,H,ground){const c=BGC[s.bg]||BGC.farm,g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c.s[0]);g.addColorStop(1,c.s[1]);x.fillStyle=g;x.fillRect(0,0,W,H);if(ground){x.fillStyle=c.h[1];x.fillRect(0,H-18,W,18);x.fillStyle=c.h[0];x.fillRect(0,H-18,W,5)}}
 function mgText(x,t,px,py,sz,col,al){x.font='900 '+sz+'px sans-serif';x.textAlign=al||'center';x.fillStyle='rgba(0,0,0,.55)';x.fillText(t,px+2,py+2);x.fillStyle=col||'#fff';x.fillText(t,px,py);x.textAlign='left'}
-function mgHTML(k){return `<div class="pad"><b>${k=='jump'?'🪂 Прыжки в высоту':'🥚 Лови яйца'}</b><small>${k=='jump'?'Веди петуха пальцем влево-вправо. Зелёные платформы подбрасывают, красные пружины выше, синие двигаются. Собирай яйца.':'Двигай петуха пальцем. Лови яйца (+1), золотые (+5) и семечки (+2), не лови бомбы. Серия без пропусков даёт множитель.'}</small><canvas id="mg" width="360" height="460" style="width:100%;border-radius:18px;touch-action:none;background:#222;display:block"></canvas><div id="mgm" style="min-height:22px;font-weight:800;text-align:center">Рекорд: ${(s.mgBest||{})[k]||0}</div><button class="btn" data-a="mgstart">▶ Играть</button></div>`}
+function mgHTML(k){return `<div class="pad ctr"><b>${k=='jump'?'🪂 Прыжки в высоту':'🥚 Лови яйца'}</b><small>${k=='jump'?'Веди петуха пальцем влево-вправо. Зелёные платформы подбрасывают, красные пружины выше, синие двигаются. Собирай яйца.':'Двигай петуха пальцем. Лови яйца (+1), золотые (+5) и семечки (+2), не лови бомбы. Серия без пропусков даёт множитель.'}</small><canvas id="mg" width="360" height="460" style="height:clamp(240px,calc(100dvh - 560px),460px);width:auto;max-width:100%;aspect-ratio:360/460;margin:0 auto;border-radius:18px;touch-action:none;background:#222;display:block"></canvas><div id="mgm" style="min-height:22px;font-weight:800;text-align:center">Рекорд: ${(s.mgBest||{})[k]||0}</div><button class="btn" data-a="mgstart">▶ Играть</button></div>`}
 function mgIdle(){const cv=$('#mg');if(!cv||!cv.getContext)return;const x=cv.getContext('2d'),k=tab,id0=mgRun,im=heroImg();mgBg(x,360,460,k=='egg');mgText(x,k=='jump'?'ПРЫЖКИ В ВЫСОТУ':'ЛОВИ ЯЙЦА',180,150,28,'#ffd45c');mgText(x,'Нажми, чтобы начать',180,190,18);if(k=='egg'){drawEgg(x,90,260,16,'egg');drawEgg(x,270,300,16,'gold');drawEgg(x,200,230,13,'seed');drawEgg(x,140,330,14,'rot')}cv.onpointerdown=()=>mgStart();im.onload=()=>{if(mgRun==id0&&document.body.contains(cv))drawBird(x,im,180,k=='egg'?440:420,150,0)}}
 function mgStart(){const cv=$('#mg');if(!cv)return;const id=++mgRun;au();if(tab=='jump')jumpG(cv,id);else eggG(cv,id)}
-function mgEnd(cv,x,score,eg,k){const fe=Math.floor(score/(k=='jump'?40:15))+eg,sm=Math.floor(P.tap*(score+eg*8)*(k=='jump'?1.5:2)+score*20);addSem(sm);s.ar.fe+=fe;s.mgPlays=(s.mgPlays||0)+1;gainXP(5+score/10);sfx('win');s.mgBest=s.mgBest||{};const nb=score>(s.mgBest[k]||0);if(nb)s.mgBest[k]=score;save();
+function mgEnd(cv,x,score,eg,k){const fe=Math.floor(score/25)+eg,sm=Math.floor(P.tap*(score+eg*8)*(k=='jump'?2:2.5)+P.auto*score*.5+score*40);addSem(sm);s.ar.fe+=fe;s.mgPlays=(s.mgPlays||0)+1;gainXP(5+score/10);sfx('win');s.mgBest=s.mgBest||{};const nb=score>(s.mgBest[k]||0);if(nb)s.mgBest[k]=score;save();
 x.fillStyle='rgba(20,12,6,.84)';x.fillRect(20,110,320,240);mgText(x,nb?'НОВЫЙ РЕКОРД!':'ИГРА ОКОНЧЕНА',180,160,28,'#ffd45c');mgText(x,'Счёт: '+score+(k=='egg'?'   золотых: '+eg:'   яиц: '+eg),180,205,20);mgText(x,'Перья +'+fe+'    Семки +'+fmt(sm),180,240,20,'#c6ff3d');mgText(x,'Нажми, чтобы сыграть ещё',180,300,16,'#d6b98f');
 const m=$('#mgm');if(m)m.textContent='Рекорд: '+s.mgBest[k];setTimeout(()=>{if(mgRun&&document.body.contains(cv))cv.onpointerdown=()=>mgStart()},500)}
 function jumpG(cv,id){const x=cv.getContext('2d'),W=360,H=460,im=heroImg();let px=W/2,py=H-90,vy=-11,tx=W/2,best=0,eg=0,pl=[],cd=2.4,flip=0,lt=performance.now();
@@ -902,7 +908,7 @@ function ludoGame(){
 function ludoHTML(){const act=LS.coin||(LS.mines&&!LS.mines.over?LS.mines:null),L=s.ludo;
  if(!act)lBet=curBet();
  const gm=[['slots','🎰 Слоты'],['wheel','🎡 Рулетка'],['coin','🪙 Монетка'],['mines','🥚 Яйца и тухляк']];
- return `<div class="pad"><b>🎰 Лудо-зал</b><small>Только виртуальные семечки, настоящие деньги тут не используются. Ставка — процент от баланса: 5, 10, 25, 50, 75 или 100%. Выигрыш не больше x${LD_MAX}. Зал слегка выигрывает в долгую. Чистый выигрыш идёт в рейтинг постепенно${(s.ludo.pend||0)>=1?' (ещё в очереди: '+fmt(s.ludo.pend)+')':''}.</small>
+ return `<div class="pad ctr lud"><b>🎰 Лудо-зал</b><small>Виртуальные семечки. Ставка — % от баланса (5–100). Выигрыш до x${LD_MAX}. Чистый выигрыш идёт в рейтинг постепенно${(s.ludo.pend||0)>=1?' (ещё в очереди: '+fmt(s.ludo.pend)+')':''}.</small>
  <div class="row">${gm.map(g=>`<button class="btn ${LG==g[0]?'':'off'}" data-a="lg:game" data-id="${g[0]}">${g[1]}</button>`).join('')}</div>
  ${act?`<small>Ставка: <b>🌻 ${fmt(act.bet)}</b></small>`:s.sem>=1?`<small>Ставка: <b>🌻 ${fmt(lBet)}</b> (${lPct}% от баланса)</small><div class="row">${LPCT.map(p=>`<button class="btn ${p==lPct?'':'off'}" data-a="lg:bet" data-id="${p}">${p}%</button>`).join('')}</div>`:'<small>Не хватает семечек для ставки.</small>'}
  <div id="lgame">${ludoGame()}</div><div class="lres" id="lres">${lRes}</div>
@@ -939,36 +945,40 @@ function ludoAct(a,id){au();
  if(a=='mnew'){LS.mines=null;lRes='';render();return}
 }
 /* ===== ТАБЛИЦА ЛИДЕРОВ ===== */
-const LB_DEF={lbAll:[['total','Рейтинг']],lbClick:[['level','Уровень'],['semki','Семки'],['taps','Тапы']],lbArena:[['arena_level','Уровень'],['arena_wins','Победы'],['jump','Прыжки'],['egg','Яйца']]};
-const LB_UNIT={total:v=>fmt(v)+' очк.',level:v=>'Ур. '+v,semki:v=>fmt(v),taps:v=>fmt(v),arena_level:v=>'Ур. '+v,arena_wins:v=>v+' поб.',jump:v=>v+' м',egg:v=>v+' оч.'};
-const LB_TITLE={total:'Общий рейтинг',level:'Уровень петуха',semki:'Семки за всё время',taps:'Всего тапов',arena_level:'Уровень арены',arena_wins:'Победы на арене',jump:'Прыжки: рекорд высоты',egg:'Яйца: рекорд очков'};
-const lbSel={lbAll:'total',lbClick:'level',lbArena:'arena_level'};
+const LB_DEF={lbLudo:[['ludo','Лудоманы']],lbAll:[['total','Рейтинг']],lbClick:[['level','Уровень'],['semki','Семки'],['taps','Тапы']],lbArena:[['arena_level','Уровень'],['arena_wins','Победы'],['jump','Прыжки'],['egg','Яйца']]};
+const LB_UNIT={ludo:v=>fmt(v)+' игр',total:v=>fmt(v)+' очк.',level:v=>'Ур. '+v,semki:v=>fmt(v),taps:v=>fmt(v),arena_level:v=>'Ур. '+v,arena_wins:v=>v+' поб.',jump:v=>v+' м',egg:v=>v+' оч.'};
+const LB_TITLE={ludo:'Лудоманы: кто чаще играет',total:'Общий рейтинг',level:'Уровень петуха',semki:'Семки за всё время',taps:'Всего тапов',arena_level:'Уровень арены',arena_wins:'Победы на арене',jump:'Прыжки: рекорд высоты',egg:'Яйца: рекорд очков'};
+const lbSel={lbLudo:'ludo',lbAll:'total',lbClick:'level',lbArena:'arena_level'};
 let lbCache={},lbSeq=0,lastSync=0,syncing=false,lbAnon=false;
 const apiOk=()=>/^https:\/\//.test(API_URL)||/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(API_URL);
-const myName=()=>tgUser?(tgUser.username?'@'+tgUser.username:(tgUser.first_name||'Игрок')):'Ты';
+const myName=()=>tgUser?(tgUser.first_name||tgUser.username||'Игрок'):'Ты';const myUname=()=>tgUser&&tgUser.username?tgUser.username:'';
 const ratingOf=u=>Math.round(250*Math.log10(1+u.tot)+40*u.level+80*u.arlv+5*Math.min(u.wins,500)+3*Math.sqrt(u.jump)+4*Math.sqrt(u.egg)+15*u.skins+8*u.gear);
-function myStats(){const mb=s.mgBest||{};return{tot:s.tot,level:s.level,taps:s.taps,arlv:s.ar.lv,wins:s.ar.wins||0,jump:Math.min(5000,mb.jump||0),egg:Math.min(800,mb.egg||0),skins:Object.keys(s.sk||{}).length,gear:Object.keys(s.gear||{}).length}}
-function myValue(board){const u=myStats();return{total:ratingOf(u),level:u.level,semki:u.tot,taps:u.taps,arena_level:u.arlv,arena_wins:u.wins,jump:u.jump,egg:u.egg}[board]}
+function myStats(){const mb=s.mgBest||{},ld=s.ludo||{};return{ludo:{games:ld.games||0,wins:ld.wins||0,net:ld.net||0},tot:s.tot,level:s.level,taps:s.taps,arlv:s.ar.lv,wins:s.ar.wins||0,jump:Math.min(5000,mb.jump||0),egg:Math.min(800,mb.egg||0),skins:Object.keys(s.sk||{}).length,gear:Object.keys(s.gear||{}).length}}
+function myValue(board){const u=myStats();return{ludo:u.ludo.games,total:ratingOf(u),level:u.level,semki:u.tot,taps:u.taps,arena_level:u.arlv,arena_wins:u.wins,jump:u.jump,egg:u.egg}[board]}
 function myLook(){return{skin:s.skin,stage:stageOf(s.level),worn:Object.values(s.equipped||{})}}
-function snapshot(){const mb=s.mgBest||{};return{v:1,tot:s.tot,level:s.level,taps:s.taps,arLv:s.ar.lv,wins:s.ar.wins||0,jump:Math.min(5000,mb.jump||0),egg:Math.min(800,mb.egg||0),plays:s.mgPlays||0,eggs:s.eggs,ach:Object.keys(s.ach||{}).length,items:s.items,skins:Object.keys(s.sk||{}),gear:Object.keys(s.gear||{}),skin:s.skin,worn:Object.values(s.equipped||{})}}
+function snapshot(){const mb=s.mgBest||{};return{v:1,ludo:{games:(s.ludo||{}).games||0,wins:(s.ludo||{}).wins||0,net:(s.ludo||{}).net||0},tot:s.tot,level:s.level,taps:s.taps,arLv:s.ar.lv,wins:s.ar.wins||0,jump:Math.min(5000,mb.jump||0),egg:Math.min(800,mb.egg||0),plays:s.mgPlays||0,eggs:s.eggs,ach:Object.keys(s.ach||{}).length,items:s.items,skins:Object.keys(s.sk||{}),gear:Object.keys(s.gear||{}),skin:s.skin,worn:Object.values(s.equipped||{})}}
 async function api(path,opt={},tries=2){const c=new AbortController(),to=setTimeout(()=>c.abort(),25000);try{const r=await fetch(API_URL+path,{...opt,signal:c.signal,headers:{Authorization:'tma '+initData,...(opt.body?{'Content-Type':'application/json'}:{})}});const j=await r.json().catch(()=>({}));return{s:r.status,j}}catch(e){if(tries>1)return api(path,opt,tries-1);return{s:0,j:{}}}finally{clearTimeout(to)}}
 async function syncNow(force){if(!API_URL||!apiOk()||!initData||syncing)return;const n=Date.now();if(!force&&n-lastSync<30000)return;syncing=true;lastSync=n;try{const r=await api('/api/sync',{method:'POST',body:JSON.stringify(snapshot())});if(r.s===200)lbCache={}}finally{syncing=false}}
 function demoData(board){const names=['@petuh_king','@kuryatnik','@gopnik_gena','@lyubitel_semok','@fonk_petuh','@babka_zina','@cock_a_doodle','@yaichko','@big_bird_77','@koko_boss','@petya_petuh','@semechka','@sigma_rooster','@mama_kury','@bro_rooster'];
  let seed=board.length*97+13;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const sk=SK.map(k=>k.id),pool=['cap','scarf','chain','tracksuit','sneakers','shades','crown','cape','tophat','boots','phones','bow'];
- const rows=names.map((n,i)=>{const f=Math.pow(.78,i)*(.8+rnd()*.4),lv=Math.max(1,Math.round(30*f));const v={total:4000*f+200,level:lv,semki:1e12*Math.pow(f,3)+5e4,taps:60000*f+300,arena_level:Math.max(1,Math.round(40*f)),arena_wins:Math.round(300*f)+2,jump:Math.round(1800*f)+20,egg:Math.round(420*f)+5}[board];
+ const rows=names.map((n,i)=>{const f=Math.pow(.78,i)*(.8+rnd()*.4),lv=Math.max(1,Math.round(30*f));const v={total:4000*f+200,level:lv,semki:1e12*Math.pow(f,3)+5e4,taps:60000*f+300,arena_level:Math.max(1,Math.round(40*f)),arena_wins:Math.round(300*f)+2,jump:Math.round(1800*f)+20,egg:Math.round(420*f)+5,ludo:Math.round(900*f)+10}[board];
   const worn=[],used=new Set();pool.forEach(g=>{const sl=GEAR.find(q=>q.id==g).slot;if(rnd()<.4&&!used.has(sl)&&worn.length<4){used.add(sl);worn.push(g)}});
-  return{pid:'d'+i,name:n,look:{skin:sk[Math.floor(rnd()*sk.length)],stage:stageOf(lv),worn},value:Math.round(v)}});
- const mv=myValue(board);rows.push({pid:'me',name:myName(),look:myLook(),value:mv,mine:1});rows.sort((a,b)=>b.value-a.value);rows.forEach((r,i)=>r.rank=i+1);
+  const g=Math.round(900*f)+10;return{pid:'d'+i,name:['Петя','Зина','Гена','Вася','Коля','Лёша','Света','Миша','Олег','Катя','Пётр','Семён','Рома','Тоня','Даня'][i],uname:n.slice(1),look:{skin:sk[Math.floor(rnd()*sk.length)],stage:stageOf(lv),worn},value:Math.round(v),ludo:{games:g,wins:Math.round(g*(.35+rnd()*.15)),net:Math.round((rnd()-.45)*5e6*f)}}});
+ const mv=myValue(board);rows.push({pid:'me',name:myName(),uname:myUname(),look:myLook(),value:mv,mine:1,ludo:myStats().ludo});rows.sort((a,b)=>b.value-a.value);rows.forEach((r,i)=>r.rank=i+1);
  const me=rows.find(r=>r.mine);return{rows:rows.slice(0,50),me:{pid:'me',rank:me.rank,value:mv,anon:false},total:rows.length,demo:true}}
 function lbAvatar(look,pid){const skin=FALLBACK_LOOKS[look&&look.skin]?look.skin:'def',st=Math.max(0,Math.min(5,(look&&look.stage)|0)),ok=new Set(GEAR.map(g=>g.id)),worn=new Set(((look&&look.worn)||[]).filter(x=>ok.has(x)).slice(0,10));
  let hx=200,hy=72,hr=40;if(st<5){const g=GEO[st];hx=g.hx;hy=g.hy;hr=g.hr}const u='l'+String(pid).replace(/[^a-z0-9]/gi,'').slice(0,12),b=hr*4.4;
  return `<svg viewBox="${hx-b/2} ${hy-hr*2.2} ${b} ${b}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${birdMarkup(skin,worn,u,st)}</svg>`}
-function lbRow(r,board,isMe,name){const d=document.createElement('div');d.className='lbrow'+(isMe?' me':'')+(r.rank<=3?' top'+r.rank:'');
+function lbRow(r,board,isMe){const d=document.createElement('div');d.className='lbrow'+(isMe?' me':'')+(r.rank<=3?' top'+r.rank:'');
  const rk=document.createElement('div');rk.className='rk';rk.textContent=r.rank<=3?['🥇','🥈','🥉'][r.rank-1]:String(r.rank);
  const av=document.createElement('div');av.className='av';av.innerHTML=lbAvatar(r.look,r.pid);
- const nm=document.createElement('div');nm.className='nm';nm.textContent=(name||r.name)+(isMe?' (ты)':'');
- const vl=document.createElement('div');vl.className='vl';vl.textContent=LB_UNIT[board](r.value);d.append(rk,av,nm,vl);return d}
+ const info=document.createElement('div');info.className='inf';
+ const nm=document.createElement('div');nm.className='nm';nm.textContent=(r.name||'Игрок')+(isMe?' (ты)':'');info.appendChild(nm);
+ if(r.uname){const un=document.createElement('div');un.className='un';un.textContent='(@'+r.uname+')';info.appendChild(un)}
+ if(board=='ludo'&&r.ludo){const sb=document.createElement('div');sb.className='sub';const n=r.ludo.net|0;sb.textContent='Побед '+fmt(r.ludo.wins||0)+' · итог '+(r.ludo.net<0?'−':'+')+fmt(Math.abs(r.ludo.net||0));info.appendChild(sb)}
+ const vl=document.createElement('div');vl.className='vl';vl.textContent=LB_UNIT[board](r.value);d.append(rk,av,info,vl);return d}
 function lbHTML(){const cur=lbSel[tab],defs=LB_DEF[tab];return `<div class="pad lb"><b>${LB_TITLE[cur]}</b>${defs.length>1?`<div class="chips">${defs.map(d=>`<button class="chip ${d[0]==cur?'on':''}" data-a="lbsel" data-id="${d[0]}">${d[1]}</button>`).join('')}</div>`:''}
+${cur=='ludo'?'<small>Ранг по числу игр в лудо-зале. Под именем: игры, победы и итог (чистый выигрыш).</small>':''}
 ${cur=='total'?'<small>Рейтинг считается из семок за всё время (логарифм), уровня, арены, мини-игр и коллекции скинов и одежды.</small>':''}
 ${API_URL?'':'<div class="lbdemo">🧪 Демо-режим: в таблице примерные игроки. Чтобы включить настоящую, подними сервер (папка server) и впиши его адрес в API_URL.</div>'}
 <div id="lbList" class="lblist"><div class="lbmsg">Загрузка…</div></div><div id="lbMe"></div><small id="lbMeta"></small>
@@ -982,8 +992,8 @@ async function lbLoad(){const seq=++lbSeq,board=lbSel[tab];if(!$('#lbList'))retu
  if(!$('#lbList')||seq!==lbSeq)return;if(data.me)lbAnon=!!data.me.anon;
  const l=$('#lbList');l.textContent='';const rows=Array.isArray(data.rows)?data.rows:[];
  if(!rows.length){lbMsg('Пока никого нет. Стань первым!')}
- rows.forEach(r=>{const mine=data.me&&r.pid===data.me.pid;l.appendChild(lbRow({rank:+r.rank||0,pid:r.pid,look:r.look,value:+r.value||0,name:String(r.name||'Игрок')},board,mine,mine&&!lbAnon&&API_URL?myName():null))});
- const m=$('#lbMe');m.textContent='';if(data.me&&data.me.rank&&!rows.some(r=>r.pid===data.me.pid)){const hr=document.createElement('div');hr.className='lbsep';hr.textContent='• • •';m.appendChild(hr);m.appendChild(lbRow({rank:+data.me.rank,pid:data.me.pid,look:myLook(),value:+data.me.value||0,name:myName()},board,true,myName()))}
+ rows.forEach(r=>{const mine=data.me&&r.pid===data.me.pid;l.appendChild(lbRow({rank:+r.rank||0,pid:r.pid,look:r.look,value:+r.value||0,name:String(r.name||'Игрок'),uname:String(r.uname||''),ludo:r.ludo||{}},board,mine))});
+ const m=$('#lbMe');m.textContent='';if(data.me&&data.me.rank&&!rows.some(r=>r.pid===data.me.pid)){const hr=document.createElement('div');hr.className='lbsep';hr.textContent='• • •';m.appendChild(hr);m.appendChild(lbRow({rank:+data.me.rank,pid:data.me.pid,look:myLook(),value:+data.me.value||0,name:lbAnon?'Игрок #'+String(data.me.pid).slice(0,4):myName(),uname:lbAnon?'':myUname(),ludo:myStats().ludo},board,true))}
  const mt=$('#lbMeta');if(mt)mt.textContent=(data.total?'Игроков: '+data.total+' · ':'')+'обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
 setInterval(()=>syncNow(false),45000);document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow(true)});setTimeout(()=>syncNow(true),4000);
 
