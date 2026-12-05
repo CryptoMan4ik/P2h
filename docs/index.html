@@ -296,8 +296,8 @@ body{background:linear-gradient(180deg,#2b1d13,#120b07)!important;font-family:Nu
 .lbrow .inf{min-width:0}.lbrow .nm{white-space:normal!important;overflow:visible!important;word-break:break-word;line-height:1.15;font-size:15px}
 .lbrow .un{font-size:12px;opacity:.72;font-weight:600;word-break:break-all}.lbrow .sub{font-size:12px;opacity:.85;margin-top:2px}
 .lbrow .vl{font-size:14px;text-align:right;max-width:38vw;white-space:normal!important;line-height:1.15}
-.pad.ctr{justify-content:center;min-height:calc(100dvh - 330px)}
-.pad.lud{gap:6px}.pad.lud .row{gap:5px;flex-wrap:nowrap}.pad.lud .row .btn{padding:7px 3px;font-size:13px;flex:1 1 0;min-width:0}.pad.lud .lr{max-width:62px;font-size:34px}.pad.lud .lmines .lm{font-size:24px}
+
+.pad.lud .lmines .lm{font-size:24px}
 </style><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet"><script src="https://telegram.org/js/telegram-web-app.js"></script></head><body>
 <div class="app" id="app">
 <div class="hd"><h1>🐓 ФОНК-ПЕТУХ 2077</h1></div>
@@ -480,13 +480,13 @@ const GEAR=[
 const TR={phonk:{n:'Фонк · коубелл',bpm:132,w:'phonk'},hard:{n:'Хардбас · пианино',bpm:160,w:'tri'},rave:{n:'Рейв-гоп',bpm:175,w:'sawtooth'},off:{n:'Тишина',bpm:0}};
 const AC_=[
 {id:'a1',n:'Первый тап',d:'100 тапов',f:s=>s.taps>=100},
-{id:'a2',n:'Тапальщик',d:'1000 тапов',f:s=>s.taps>=1000},
-{id:'a3',n:'Бешеный палец',d:'10000 тапов',f:s=>s.taps>=1e4},
-{id:'a4',n:'Кулак миллионера',d:'1M семок за всё время',f:s=>s.tot>=1e6},
-{id:'a5',n:'Олигарх',d:'1B семок за всё время',f:s=>s.tot>=1e9},
-{id:'a6',n:'Золотой глаз',d:'Поймать 5 золотых семок',f:s=>s.gold>=5},
+{id:'a2',n:'Тапальщик',d:'5000 тапов',f:s=>s.taps>=5000},
+{id:'a3',n:'Бешеный палец',d:'50000 тапов',f:s=>s.taps>=5e4},
+{id:'a4',n:'Кулак миллионера',d:'100M семок за всё время',f:s=>s.tot>=1e8},
+{id:'a5',n:'Олигарх',d:'10B семок за всё время',f:s=>s.tot>=1e10},
+{id:'a6',n:'Золотой глаз',d:'Поймать 25 золотых семок',f:s=>s.gold>=25},
 {id:'a7',n:'Модник',d:'Купить 3 скина',f:s=>Object.keys(s.sk).length>=4},
-{id:'a8',n:'Адидасный',d:'10 уровень Адидаса',f:s=>(s.items.adi||0)>=10},
+{id:'a8',n:'Адидасный',d:'25 уровень Адидаса',f:s=>(s.items.adi||0)>=25},
 {id:'a9',n:'Феникс',d:'Первое перерождение',f:s=>s.reb>=1},{id:'c1',n:'Коллекционер',d:'10 скинов',f:s=>Object.keys(s.sk).length>=10},{id:'c2',n:'Стилист',d:'10 вещей одежды',f:s=>Object.keys(s.gear).length>=10},{id:'c3',n:'Хозяин курятника',d:'10 видов предметов в магазине',f:s=>Object.keys(s.items).filter(k=>s.items[k]>0).length>=10},{id:'b1',n:'Боец',d:'Дойти до 6 уровня арены',f:s=>s.ar.lv>=6},{id:'b2',n:'Убийца боссов',d:'Дойти до 11 уровня арены',f:s=>s.ar.lv>=11}];
 const EGGB=.5,RB0=1e12,ECO_V=3;
 const defaults={ar:{lv:1,fe:0,up:{},hurt:0},daily:{d:'',st:0},bg:'farm',bgs:{farm:1},boosts:{},pas:{},ludo:{net:0,peak:0,games:0,wins:0,big:0,pend:0},sem:0,ev:0,tot:0,run:0,taps:0,gold:0,items:{},sk:{def:1},skin:'def',eggs:0,reb:0,ach:{},track:'phonk',vol:.7,sfx:true,last:Date.now(),level:1,xp:0,gear:{},equipped:{}};
@@ -511,7 +511,7 @@ const save=()=>{try{localStorage.setItem('petukh_v2',JSON.stringify(s))}catch(e)
 
 
 let P={},combo=0,lastTap=0,tab='shop';
-const xpNeed=l=>Math.floor(100+Math.pow(l,1.55)*35);
+const xpNeed=l=>Math.floor(400+Math.pow(l,1.7)*120);
 function gainXP(n){if(!Number.isFinite(n)||n<=0)return; s.xp+=Math.floor(n);let leveled=false;while(s.xp>=xpNeed(s.level)){s.xp-=xpNeed(s.level);s.level++;const rw=lvlReward(s.level);addSem(rw.sem);s.ar.fe+=rw.fe;let ex='';if(s.level%5==0){const nb=Date.now();s.boosts.b1=Math.min(nb+1800e3,Math.max(nb,s.boosts.b1||0)+180e3);ex=' · +3 мин ⚡ Золотые пальцы';calc()}leveled=true;toast('⬆ Уровень '+s.level+'! +'+fmt(rw.sem)+' 🌻 +'+rw.fe+' 🪶'+ex);}if(leveled){save();const ns=stageOf(s.level);if(ns!==lastStage){lastStage=ns;updateFallbackLook();battleSig='';toast('🐣 Эволюция: '+STAGE_NAMES[ns]+'!');sfx('skin')}}}
 function gearBonus(){return Object.values(s.equipped).reduce((v,id)=>v+(GEAR.find(g=>g.id===id)?.b||0),0)}
 function calc(){let cb=1,a=0,cm=1,am=1;
@@ -525,7 +525,7 @@ const pasLv=id=>{const q=PAS.find(x=>x.id==id);return Math.min(q.max,Math.max(0,
 const offRate=()=>Math.min(.75,.25+.05*pasLv('rate')),offCapH=()=>4+2*pasLv('cap'),offTapPS=()=>.1*pasLv('tap');
 const pasCost=q=>q.cs[pasLv(q.id)];
 const offGain=sec=>Math.min(sec,offCapH()*3600)*offRate()*((P.auto0||0)+offTapPS()*(P.tap0||0));
-const lvlReward=L=>({sem:Math.floor(100*L+(P.tap0||1)*(50+2*L)+(P.auto0||0)*60),fe:1+Math.floor(L/5)});
+const lvlReward=L=>({sem:Math.floor(100*L+(P.tap0||1)*(20+L)+(P.auto0||0)*30),fe:1+Math.floor(L/5)});
 const fmt=n=>{n=Math.floor(n);if(n<1e3)return''+n;const u=['K','M','B','T','Qa','Qi','Sx','Sp','Oc'];let k=-1;while(n>=1e3&&k<8){n/=1e3;k++}return(n<10?n.toFixed(1).replace(/\.0$/,''):Math.floor(n))+u[k]};
 /* ===== AUDIO ===== */
 let AC,mg,sg,mus=null,nT=0,st=0,bar=0,nb;
@@ -575,7 +575,7 @@ addSem(p);s.taps++;gainXP(1);sfx(crit?'crit':'tap');hapT(crit);
 const r=$('#rw');r.classList.remove('tap');void r.offsetWidth;r.classList.add('tap');
 let x,y;if(e&&e.clientX!==undefined){x=e.clientX;y=e.clientY}else{const b=r.getBoundingClientRect();x=b.left+b.width/2;y=b.top+b.height/2}
 fx((crit?'КРИТ! ':'+')+fmt(p),x+(Math.random()-.5)*40,y-20,crit);
-if(s.taps%50===0){const bn=Math.floor(P.tap*30);addSem(bn);fx('🔥 СЕРИЯ +'+fmt(bn),x,y-70,1);sfx('gold')}
+if(s.taps%50===0){const bn=Math.floor(P.tap*10);addSem(bn);fx('🔥 СЕРИЯ +'+fmt(bn),x,y-70,1);sfx('gold')}
 for(let i=0;i<(crit?6:Math.min(3,1+(p/50|0)));i++)seed(x,y);
 shake(crit?8:3);
 $('#hint').textContent=['ТАПАЙ БРАТАН!','ХАРАШО!','ВО!','НИШТЯК!','ЖМИ!','ОГОНЬ!','ЧЁТКО!','ДАВАЙ!'][Math.random()*8|0];
@@ -730,7 +730,7 @@ const BO=[['🐓','Босс Авторитет'],['🐓','Босс Главар�
 const hl=id=>s.ar.up[id]||0,huc=u=>Math.floor(u.b*Math.pow(u.m,hl(u.id)));
 function hero(){const k=1+Math.log10(1+s.tot)*.1,g=Math.pow(1.085,Math.max(0,s.ar.lv-1));return{atk:Math.floor((8+hl('atk')*3)*k*g),hp:Math.floor((80+hl('hp')*30)*k*g),df:Math.min(.7,hl('def')*.04),cr:Math.min(.8,.1+hl('crt')*.02),cd:Math.max(.25,.9-hl('spd')*.05)}}
 let F=null;
-function enemy(l){const b=l%5==0,e=b?BO[(l/5-1)%BO.length]:EN[(l-1)%EN.length];return{l,e:e[0],n:e[1],b,mhp:Math.floor(25*Math.pow(1.12,l)*(b?2.5:1)),atk:2.3*Math.pow(1.1,l)*(b?1.4:1),iv:b?1:1.3}}
+function enemy(l){const b=l%5==0,e=b?BO[(l/5-1)%BO.length]:EN[(l-1)%EN.length],kf=1+Math.log10(1+s.tot)*.1;return{l,e:e[0],n:e[1],b,mhp:Math.floor(25*Math.pow(1.12,l)*(b?2.5:1)*kf),atk:2.3*Math.pow(1.1,l)*(b?1.4:1)*kf,iv:b?1:1.3}}
 let flog='',flogT=0;const callout=m=>{flog=m;flogT=Date.now()};
 function foeXY(){const e=document.querySelector('.bt-foe')||$('#battle3d');const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.3]}
 function arAct(a){au();const H=hero(),n=Date.now()/1000;
@@ -742,7 +742,7 @@ if(a=='spur'){if(n<F.cs)return;F.cs=n+4;const d=Math.floor(H.atk*3.2*(.9+Math.ra
 if(a=='blk'){if(n<F.cb)return;F.cb=n+3;F.blk=n+.9;sfx('blk');callout('🛡 Блок!')}
 if(a=='ult'){if(F.ult<100)return;F.ult=0;const d=Math.floor(H.atk*8);F.hp-=d;F.php=Math.min(F.pm,F.php+F.pm*.3);sfx('ult');shake(12);if(window.triggerBattleHit)window.triggerBattleHit('enemy');callout('🔊 ФОНК-УЛЬТА! -'+fmt(d))}
 chk()}
-function chk(){if(F.over)return;if(F.hp<=0){const l=F.L,fe=Math.ceil(6*Math.pow(1.12,l))*(F.E.b?3:1),adv=l==s.ar.lv,k=adv?1:.5,sm=Math.floor((P.tap*12*l+P.auto*40)*k),f2=Math.ceil(fe*k),xp=15+F.L*2;s.ar.fe+=f2;s.ar.wins=(s.ar.wins||0)+1;addSem(sm);gainXP(xp);if(adv)s.ar.lv++;F.over=1;F.win=1;F.res={fe:f2,sm,xp,adv};sfx('win');hapN('success');if(F.E.b){toast('👑 Босс повержен!')}calc();save()}else if(F.php<=0||(F.tl&&F.tl<=0)){F.over=1;F.win=0;F.res={time:F.php>0};sfx('lose');hapN('error');healStart()}}
+function chk(){if(F.over)return;if(F.hp<=0){const l=F.L,fe=Math.ceil(6*Math.pow(1.12,l))*(F.E.b?3:1),adv=l==s.ar.lv,k=adv?1:.5,sm=Math.floor((P.tap*6*l+P.auto*15)*k),f2=Math.ceil(fe*k),xp=15+F.L*2;s.ar.fe+=f2;s.ar.wins=(s.ar.wins||0)+1;addSem(sm);gainXP(xp);if(adv)s.ar.lv++;F.over=1;F.win=1;F.res={fe:f2,sm,xp,adv};sfx('win');hapN('success');if(F.E.b){toast('👑 Босс повержен!')}calc();save()}else if(F.php<=0||(F.tl&&F.tl<=0)){F.over=1;F.win=0;F.res={time:F.php>0};sfx('lose');hapN('error');healStart()}}
 function arTick(dt){if(!F||F.over)return;const H=hero(),n=Date.now()/1000;F.et-=dt;if(F.tl)F.tl-=dt;
 if(F.et<=.8&&F.n%4==3&&!F.warn){F.warn=1;callout('⚠ ЗАМАХ! Жми БЛОК!');sfx('boss')}
 if(F.et<=0){F.et=F.E.iv;const heavy=F.n%4==3;F.n++;F.warn=0;let d=F.E.atk*(.85+Math.random()*.3)*(1-H.df)*(F.hp<F.E.mhp*.3?1.3:1);if(heavy)d*=2.2;
@@ -811,10 +811,10 @@ else{const g=k=='gold';if(g){x.shadowColor='#ffd45c';x.shadowBlur=16}x.fillStyle
 x.restore()}
 function mgBg(x,W,H,ground){const c=BGC[s.bg]||BGC.farm,g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c.s[0]);g.addColorStop(1,c.s[1]);x.fillStyle=g;x.fillRect(0,0,W,H);if(ground){x.fillStyle=c.h[1];x.fillRect(0,H-18,W,18);x.fillStyle=c.h[0];x.fillRect(0,H-18,W,5)}}
 function mgText(x,t,px,py,sz,col,al){x.font='900 '+sz+'px sans-serif';x.textAlign=al||'center';x.fillStyle='rgba(0,0,0,.55)';x.fillText(t,px+2,py+2);x.fillStyle=col||'#fff';x.fillText(t,px,py);x.textAlign='left'}
-function mgHTML(k){return `<div class="pad ctr"><b>${k=='jump'?'🪂 Прыжки в высоту':'🥚 Лови яйца'}</b><small>${k=='jump'?'Веди петуха пальцем влево-вправо. Зелёные платформы подбрасывают, красные пружины выше, синие двигаются. Собирай яйца.':'Двигай петуха пальцем. Лови яйца (+1), золотые (+5) и семечки (+2), не лови бомбы. Серия без пропусков даёт множитель.'}</small><canvas id="mg" width="360" height="460" style="height:clamp(240px,calc(100dvh - 560px),460px);width:auto;max-width:100%;aspect-ratio:360/460;margin:0 auto;border-radius:18px;touch-action:none;background:#222;display:block"></canvas><div id="mgm" style="min-height:22px;font-weight:800;text-align:center">Рекорд: ${(s.mgBest||{})[k]||0}</div><button class="btn" data-a="mgstart">▶ Играть</button></div>`}
+function mgHTML(k){return `<div class="pad"><b>${k=='jump'?'🪂 Прыжки в высоту':'🥚 Лови яйца'}</b><small>${k=='jump'?'Веди петуха пальцем влево-вправо. Зелёные платформы подбрасывают, красные пружины выше, синие двигаются. Собирай яйца.':'Двигай петуха пальцем. Лови яйца (+1), золотые (+5) и семечки (+2), не лови бомбы. Серия без пропусков даёт множитель.'}</small><canvas id="mg" width="360" height="460" style="width:100%;border-radius:18px;touch-action:none;background:#222;display:block"></canvas><div id="mgm" style="min-height:22px;font-weight:800;text-align:center">Рекорд: ${(s.mgBest||{})[k]||0}</div><button class="btn" data-a="mgstart">▶ Играть</button></div>`}
 function mgIdle(){const cv=$('#mg');if(!cv||!cv.getContext)return;const x=cv.getContext('2d'),k=tab,id0=mgRun,im=heroImg();mgBg(x,360,460,k=='egg');mgText(x,k=='jump'?'ПРЫЖКИ В ВЫСОТУ':'ЛОВИ ЯЙЦА',180,150,28,'#ffd45c');mgText(x,'Нажми, чтобы начать',180,190,18);if(k=='egg'){drawEgg(x,90,260,16,'egg');drawEgg(x,270,300,16,'gold');drawEgg(x,200,230,13,'seed');drawEgg(x,140,330,14,'rot')}cv.onpointerdown=()=>mgStart();im.onload=()=>{if(mgRun==id0&&document.body.contains(cv))drawBird(x,im,180,k=='egg'?440:420,150,0)}}
 function mgStart(){const cv=$('#mg');if(!cv)return;const id=++mgRun;au();if(tab=='jump')jumpG(cv,id);else eggG(cv,id)}
-function mgEnd(cv,x,score,eg,k){const fe=Math.floor(score/25)+eg,sm=Math.floor(P.tap*(score+eg*8)*(k=='jump'?2:2.5)+P.auto*score*.5+score*40);addSem(sm);s.ar.fe+=fe;s.mgPlays=(s.mgPlays||0)+1;gainXP(5+score/10);sfx('win');s.mgBest=s.mgBest||{};const nb=score>(s.mgBest[k]||0);if(nb)s.mgBest[k]=score;save();
+function mgEnd(cv,x,score,eg,k){const fe=Math.floor(score/(k=='jump'?40:15))+eg,sm=Math.floor(P.tap*(score+eg*8)*(k=='jump'?1.5:2)+score*20);addSem(sm);s.ar.fe+=fe;s.mgPlays=(s.mgPlays||0)+1;gainXP(5+score/10);sfx('win');s.mgBest=s.mgBest||{};const nb=score>(s.mgBest[k]||0);if(nb)s.mgBest[k]=score;save();
 x.fillStyle='rgba(20,12,6,.84)';x.fillRect(20,110,320,240);mgText(x,nb?'НОВЫЙ РЕКОРД!':'ИГРА ОКОНЧЕНА',180,160,28,'#ffd45c');mgText(x,'Счёт: '+score+(k=='egg'?'   золотых: '+eg:'   яиц: '+eg),180,205,20);mgText(x,'Перья +'+fe+'    Семки +'+fmt(sm),180,240,20,'#c6ff3d');mgText(x,'Нажми, чтобы сыграть ещё',180,300,16,'#d6b98f');
 const m=$('#mgm');if(m)m.textContent='Рекорд: '+s.mgBest[k];setTimeout(()=>{if(mgRun&&document.body.contains(cv))cv.onpointerdown=()=>mgStart()},500)}
 function jumpG(cv,id){const x=cv.getContext('2d'),W=360,H=460,im=heroImg();let px=W/2,py=H-90,vy=-11,tx=W/2,best=0,eg=0,pl=[],cd=2.4,flip=0,lt=performance.now();
@@ -848,7 +848,7 @@ if(life<=0||t>=45){mgEnd(cv,x,sc,gold,'egg');return}requestAnimationFrame(f)})()
 
 /* ===== timed boosts ===== */
 const BST=[{id:'b1',n:'Золотые пальцы',i:'🖐',d:'Тап x2',dur:180},{id:'b2',n:'Семечковый дождь',i:'🌾',d:'Доход в сек x2',dur:180},{id:'b3',n:'Крит-режим',i:'🎯',d:'+30% шанс крита',dur:180},{id:'b4',n:'Фонк-режим',i:'⚡',d:'Весь доход x1.5',dur:300}];
-function boostCost(b){const t0=P.tap0||1,a0=P.auto0||0;return Math.floor({b1:Math.max(2000,t0*150),b2:Math.max(2000,a0*150),b3:Math.max(3000,t0*110),b4:Math.max(5000,t0*60+a0*150)}[b.id])}
+function boostCost(b){const t0=P.tap0||1,a0=P.auto0||0;return Math.floor({b1:Math.max(3000,t0*1200),b2:Math.max(3000,a0*600),b3:Math.max(4000,t0*800),b4:Math.max(8000,t0*1500+a0*450)}[b.id])}
 function boostPills(){const n=Date.now();return BST.filter(b=>(s.boosts[b.id]||0)>n).map(b=>`<span class="bpill">${b.i} ${b.d} · ${mmss((s.boosts[b.id]-n)/1000)}</span>`).join('')}
 function boostsHTML(){const n=Date.now();return `<div class="pad"><b>⚡ Активные бусты</b><div class="bpills" id="actBoosts"></div><small>Бусты работают по таймеру. Повторная покупка продлевает время (максимум 30 минут).</small></div><div class="bgrid">`+BST.map(b=>{const on=(s.boosts[b.id]||0)>n,c=boostCost(b);return `<button class="card" data-a="boost" data-id="${b.id}" data-cost="${c}"><div class="top"><i>${b.i}</i><b>${b.n}</b></div><small>${b.d}</small><small>⏱ ${mmss(b.dur)}${on?' · активен, продлить':''}</small><em>🌻 ${fmt(c)}</em></button>`}).join('')+'</div>'}
 
@@ -908,7 +908,7 @@ function ludoGame(){
 function ludoHTML(){const act=LS.coin||(LS.mines&&!LS.mines.over?LS.mines:null),L=s.ludo;
  if(!act)lBet=curBet();
  const gm=[['slots','🎰 Слоты'],['wheel','🎡 Рулетка'],['coin','🪙 Монетка'],['mines','🥚 Яйца и тухляк']];
- return `<div class="pad ctr lud"><b>🎰 Лудо-зал</b><small>Виртуальные семечки. Ставка — % от баланса (5–100). Выигрыш до x${LD_MAX}. Чистый выигрыш идёт в рейтинг постепенно${(s.ludo.pend||0)>=1?' (ещё в очереди: '+fmt(s.ludo.pend)+')':''}.</small>
+ return `<div class="pad"><b>🎰 Лудо-зал</b><small>Виртуальные семечки. Ставка — % от баланса (5–100). Выигрыш до x${LD_MAX}. Чистый выигрыш идёт в рейтинг постепенно${(s.ludo.pend||0)>=1?' (ещё в очереди: '+fmt(s.ludo.pend)+')':''}.</small>
  <div class="row">${gm.map(g=>`<button class="btn ${LG==g[0]?'':'off'}" data-a="lg:game" data-id="${g[0]}">${g[1]}</button>`).join('')}</div>
  ${act?`<small>Ставка: <b>🌻 ${fmt(act.bet)}</b></small>`:s.sem>=1?`<small>Ставка: <b>🌻 ${fmt(lBet)}</b> (${lPct}% от баланса)</small><div class="row">${LPCT.map(p=>`<button class="btn ${p==lPct?'':'off'}" data-a="lg:bet" data-id="${p}">${p}%</button>`).join('')}</div>`:'<small>Не хватает семечек для ставки.</small>'}
  <div id="lgame">${ludoGame()}</div><div class="lres" id="lres">${lRes}</div>
