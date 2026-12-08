@@ -545,7 +545,7 @@ const AC_=[
 /* ручки темпа игры: PRICE_K — множитель всех цен, XPK — множитель опыта на уровень. Игра слишком лёгкая: увеличь, слишком тяжёлая: уменьши */
 const PRICE_K=4,XPK=1.4;
 const EGGB=.5,RB0=1e12,ECO_V=4;   // ECO_V — номер сезона: меньше этого числа в сохранении = старый сезон, прогресс обнуляется (вайп)
-const defaults={ar:{lv:1,fe:0,up:{},hurt:0},daily:{d:'',st:0},bg:'farm',bgs:{farm:1},boosts:{},pas:{},ludo:{net:0,peak:0,games:0,wins:0,big:0,pend:0},sem:0,ev:0,tot:0,run:0,taps:0,gold:0,items:{},sk:{def:1},skin:'def',eggs:0,reb:0,ach:{},track:'phonk',vol:.7,sfx:true,last:Date.now(),level:1,xp:0,gear:{},equipped:{}};
+const defaults={ar:{lv:1,fe:0,up:{},hurt:0,bossFarm:0,bossFarmFor:0,balanceV:0},daily:{d:'',st:0},bg:'farm',bgs:{farm:1},boosts:{},pas:{},ludo:{net:0,peak:0,games:0,wins:0,big:0,pend:0},sem:0,ev:0,tot:0,run:0,taps:0,gold:0,items:{},sk:{def:1},skin:'def',eggs:0,reb:0,ach:{},track:'phonk',vol:.7,sfx:true,last:Date.now(),level:1,xp:0,gear:{},equipped:{}};
 let s={...defaults};
 try{const raw=localStorage.getItem('petukh_v2');if(raw){const saved=JSON.parse(raw);if(saved&&typeof saved==='object'&&!Array.isArray(saved)){s={...defaults,...saved};s.ar={...defaults.ar,...(saved.ar&&typeof saved.ar==='object'?saved.ar:{})}}}}catch(e){console.warn('Save read error:',e)}
 // Normalize older or partially written saves so one missing field cannot stop the game.
@@ -556,6 +556,19 @@ if(!Number.isFinite(+s.ar.lv)||+s.ar.lv<1)s.ar.lv=1;
 /* ВАЙП: сохранение старого сезона заменяется чистым (настройки звука и музыки остаются) */
 if((+s.ev||0)<ECO_V){const had=(+s.tot||0)>0||(+s.taps||0)>0||Object.keys(s.items).length>0,keep={track:s.track,vol:s.vol,sfx:s.sfx,mOff:s.mOff,theme:s.theme,trackSet:s.trackSet};s={...JSON.parse(JSON.stringify(defaults)),last:Date.now()};for(const k in keep)if(keep[k]!==undefined)s[k]=keep[k];s.ev=ECO_V;if(had)s.ecoMig=1}
 if(!Number.isFinite(+s.ar.fe)||+s.ar.fe<0)s.ar.fe=0;
+if(!Number.isFinite(+s.ar.bossFarm)||+s.ar.bossFarm<0)s.ar.bossFarm=0;
+if(!Number.isFinite(+s.ar.bossFarmFor)||+s.ar.bossFarmFor<0)s.ar.bossFarmFor=0;
+/* Arena balance v2: one-time compression of runaway feather balances; no full-account wipe. */
+if((+s.ar.balanceV||0)<2){
+ const oldFe=Math.max(0,+s.ar.fe||0);
+ if(oldFe>25000)s.ar.fe=Math.min(25000,Math.max(1000,Math.floor(Math.log10(oldFe+1)*250)));
+ const arenaUpgradeCap=3+Math.floor(Math.max(0,(+s.ar.lv||1)-1)*.07);
+ for(const id of ['atk','hp','def','crt','spd','ult']){
+  const n=Math.max(0,Math.floor(+s.ar.up[id]||0));
+  if(n>arenaUpgradeCap)s.ar.up[id]=arenaUpgradeCap;
+ }
+ s.ar.bossFarm=0;s.ar.bossFarmFor=0;s.ar.balanceV=2;
+}
 if(!SK.some(k=>k.id===s.skin))s.skin='def';
 if(!s.sk.def)s.sk.def=1;
 if(!s.track||s.track==='off'||!TR[s.track])s.track='phonk';
@@ -797,57 +810,163 @@ else if(a=='skin'){if(s.sk[id])s.skin=id;else{if(!pay())return;s.sk[id]=1;s.skin
 else if(a=='gear'){const g=GEAR.find(q=>q.id==id);if(!g||s.gear[id])return;if(!pay())return;s.gear[id]=1;s.equipped[g.slot]=id;sfx('coin');skinApply()}
 else if(a=='equip'){const g=GEAR.find(q=>q.id==id);if(!g||!s.gear[id])return;if(s.equipped[g.slot]===id)delete s.equipped[g.slot];else s.equipped[g.slot]=id;sfx('pl');skinApply()}
 else if(a=='unequip'){const g=GEAR.find(q=>q.id==id);if(!g||s.equipped[g.slot]!==id)return;delete s.equipped[g.slot];sfx('pl');skinApply()}
-else if(a=='lbsel'){lbSel[tab]=id}else if(a=='lbref'){lbCache={}}else if(a=='lbanon'){lbAnon=!lbAnon;if(API_URL&&initData)api('/api/profile',{method:'POST',body:JSON.stringify({anon:lbAnon})}).then(()=>{lbCache={};if(tab.startsWith('lb'))lbLoad()})}else if(a=='boost'){const b=BST.find(q=>q.id==id);if(!b)return;const c2=boostCost(b);if(s.sem<c2){sfx('err');shake(5);toast('Не хватает семечек');return}s.sem-=c2;const nw=Date.now();s.boosts[id]=Math.min(nw+1800e3,Math.max(nw,s.boosts[id]||0)+b.dur*1000);sfx('skin');toast(b.i+' '+b.d+' на '+mmss(b.dur)+'!')}else if(a=='bg'){if(s.bgs[id])s.bg=id;else{const b2=BGS.find(q=>q.id==id);if(!b2||!pay())return;s.bgs[id]=1;s.bg=id}sfx('skin');applyBg()}else if(a=='hu'){const u=HU.find(q=>q.id==id),c2=huc(u);if(s.ar.fe<c2){sfx('err');return}s.ar.fe-=c2;s.ar.up[id]=hl(id)+1;sfx('pl')}else if(a=='track'){s.track=id;s.trackSet=1;s.mOff=id=='off';stopMus();startMus(true);updateMusicButton()}
+else if(a=='lbsel'){lbSel[tab]=id}else if(a=='lbref'){lbCache={}}else if(a=='lbanon'){lbAnon=!lbAnon;if(API_URL&&initData)api('/api/profile',{method:'POST',body:JSON.stringify({anon:lbAnon})}).then(()=>{lbCache={};if(tab.startsWith('lb'))lbLoad()})}else if(a=='boost'){const b=BST.find(q=>q.id==id);if(!b)return;const c2=boostCost(b);if(s.sem<c2){sfx('err');shake(5);toast('Не хватает семечек');return}s.sem-=c2;const nw=Date.now();s.boosts[id]=Math.min(nw+1800e3,Math.max(nw,s.boosts[id]||0)+b.dur*1000);sfx('skin');toast(b.i+' '+b.d+' на '+mmss(b.dur)+'!')}else if(a=='bg'){if(s.bgs[id])s.bg=id;else{const b2=BGS.find(q=>q.id==id);if(!b2||!pay())return;s.bgs[id]=1;s.bg=id}sfx('skin');applyBg()}else if(a=='hu'){const u=HU.find(q=>q.id==id);if(!u)return;if(hl(id)>=huCap()){toast('🔒 Сначала подними уровень арены');sfx('err');return}const c2=huc(u);if(s.ar.fe<c2){sfx('err');return}s.ar.fe-=c2;s.ar.up[id]=hl(id)+1;sfx('pl')}else if(a=='track'){s.track=id;s.trackSet=1;s.mOff=id=='off';stopMus();startMus(true);updateMusicButton()}
 else if(a=='music'){if(mus){stopMus();$('#musicState').textContent='МУЗЫКА ВЫКЛЮЧЕНА';$('#musicToggle').textContent='♫ ВКЛЮЧИТЬ ФОНК'}else{if(s.track==='off')s.track='phonk';startMus();$('#musicState').textContent='ИГРАЕТ: '+TR[s.track].n.toUpperCase();$('#musicToggle').textContent='Ⅱ ПАУЗА'}save()}
 else if(a=='sfx'){s.sfx=!s.sfx;vol()}else if(a=='theme'){setTheme(id)}
 else if(a=='reb'){const g=eggGain();if(g<1){sfx('err');return}s.eggs+=g;s.reb++;s.sem=0;s.run=0;s.items={};combo=0;sfx('reb');toast('🥚 +'+g+' яиц! Новый забег!')}
 calc();render();ui();save()};
-/* ===== ARENA ===== */
-const HU=[{id:'atk',n:'Клюв',i:'🗡',d:'+3 к атаке',b:10,m:1.32},{id:'hp',n:'Жирность',i:'❤️',d:'+30 здоровья',b:10,m:1.32},{id:'def',n:'Броня',i:'🛡',d:'-4% урона',b:15,m:1.4},{id:'crt',n:'Крит',i:'💥',d:'+2% шанс крита',b:20,m:1.45},{id:'spd',n:'Шпоры',i:'⚡',d:'Клюв быстрее',b:25,m:1.45},{id:'ult',n:'Фонк-заряд',i:'🔊',d:'Ульта быстрее',b:30,m:1.45}];
+/* ===== ARENA · BALANCE V2 ===== */
+const HU=[
+ {id:'atk',n:'Клюв',i:'🗡',d:'+3 к атаке',b:10,m:1.12},
+ {id:'hp',n:'Жирность',i:'❤️',d:'+30 здоровья',b:10,m:1.12},
+ {id:'def',n:'Броня',i:'🛡',d:'-1% получаемого урона',b:15,m:1.13},
+ {id:'crt',n:'Крит',i:'💥',d:'+0.5% шанс крита',b:20,m:1.14},
+ {id:'spd',n:'Шпоры',i:'⚡',d:'Клюв быстрее',b:25,m:1.14},
+ {id:'ult',n:'Фонк-заряд',i:'🔊',d:'Ульта заряжается быстрее',b:30,m:1.14}
+];
 const EN=[['🐓','Петух-гопник'],['🐓','Петух в Адидасе'],['🐓','Петух-качок'],['🐓','Петух-рэпер'],['🐓','Молодой задиристый петух'],['🐓','Чёрный петух с района'],['🐓','Петух-боксёр'],['🐓','Рыжий охранник'],['🐓','Петух-бизнесмен'],['🐓','Главный на районе']];
 const BO=[['🐓','Босс Авторитет'],['🐓','Босс Главарь Адидаса'],['🐓','Босс Петух-олигарх'],['🐓','Босс Пернатый качок'],['🐓','Король курятника']];
-const hl=id=>s.ar.up[id]||0,huc=u=>Math.floor(u.b*Math.pow(u.m,hl(u.id)));
-function hero(){const k=1+Math.log10(1+s.tot)*.1,g=Math.pow(1.085,Math.max(0,s.ar.lv-1));return{atk:Math.floor((8+hl('atk')*3)*k*g),hp:Math.floor((80+hl('hp')*30)*k*g),df:Math.min(.7,hl('def')*.04),cr:Math.min(.8,.1+hl('crt')*.02),cd:Math.max(.25,.9-hl('spd')*.05)}}
+const hl=id=>s.ar.up[id]||0;
+const huCap=()=>3+Math.floor(Math.max(0,s.ar.lv-1)*.07);
+const he=id=>Math.min(hl(id),huCap());
+const huc=u=>Math.floor(u.b*Math.pow(u.m,hl(u.id)));
+const arenaScale=L=>{const x=Math.max(0,L-1);return 1+.035*x+.00018*x*x};
+function hero(){
+ const k=1+Math.log10(1+s.tot)*.1,g=arenaScale(s.ar.lv);
+ return{
+  atk:Math.floor((8+he('atk')*3)*k*g),
+  hp:Math.floor((80+he('hp')*30)*k*g),
+  df:Math.min(.5,he('def')*.01),
+  cr:Math.min(.45,.06+he('crt')*.005),
+  cd:Math.max(.65,1.05-Math.min(.4,he('spd')*.0125))
+ }
+}
 let F=null;
-const refU=L=>{const F=6*(Math.pow(1.12,L+1)-1.12)/.12*1.25;return Math.log(1+F/62.5)/Math.log(1.32)};   // сколько улучшений в среднем успевает купить игрок к уровню L
-function enemy(l){const b=l%5==0,e=b?BO[(l/5-1)%BO.length]:EN[(l-1)%EN.length],kf=1+Math.log10(1+s.tot)*.1,g=Math.pow(1.085,l-1),u=refU(l),ra=(8+3*u)*kf*g,rh=(80+30*u)*kf*g,hn=Math.min(22,10+l*.6);
- return{l,e:e[0],n:e[1],b,mhp:Math.floor(ra*hn*(b?2:1)),atk:.075*rh*(b?1.4:1),iv:b?1:1.3}}
+const refU=L=>Math.floor(Math.max(0,L-1)*.065);
+const bossFarmDone=()=>s.ar.bossFarmFor===s.ar.lv?Math.min(5,Math.max(0,+s.ar.bossFarm||0)):0;
+function addBossFarm(){
+ if(s.ar.bossFarmFor!==s.ar.lv){s.ar.bossFarmFor=s.ar.lv;s.ar.bossFarm=0}
+ s.ar.bossFarm=Math.min(5,bossFarmDone()+1);
+}
+function enemy(l){
+ const b=l%5===0,e=b?BO[(l/5-1)%BO.length]:EN[(l-1)%EN.length];
+ const kf=1+Math.log10(1+s.tot)*.1,g=arenaScale(l),u=refU(l);
+ const ra=(8+3*u)*kf*g,rh=(80+30*u)*kf*g,hn=12+Math.min(10,l*.12);
+ return{l,e:e[0],n:e[1],b,mhp:Math.floor(ra*hn*(b?2.7:1)),atk:.095*rh*(b?1.45:1),iv:b?1.45:1.55}
+}
 let flog='',flogT=0;const callout=m=>{flog=m;flogT=Date.now()};
 function foeXY(){const e=document.querySelector('.bt-foe')||$('#battle3d');const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.3]}
-function arAct(a){au();const H=hero(),n=Date.now()/1000;
-if(a=='next'){F=null;return}
-if(a=='fight'||a=='farm'){if(F&&!F.over)return;if(hurtLeft()>0){toast('🤕 Петух ранен! Подлечи его');sfx('err');return}const L=a=='farm'?Math.max(1,s.ar.lv-1):s.ar.lv,E=enemy(L);F={E,L,hp:E.mhp,php:H.hp,pm:H.hp,ult:0,blk:0,ca:0,cb:0,cs:0,n:0,et:E.iv+.7,tl:E.b?30:0,over:0};sfx(E.b?'boss':'horn');if(E.b)callout(E.b?'👑 БОСС! У тебя 30 секунд':'⚔ БОЙ!');return}
-if(!F||F.over)return;
-if(a=='atk'){if(n<F.ca)return;F.ca=n+H.cd;let d=H.atk*(.9+Math.random()*.2),c=Math.random()<H.cr;if(c)d*=2.5;d=Math.floor(d);F.hp-=d;if(window.triggerBattleHit)window.triggerBattleHit('enemy');F.ult=Math.min(100,F.ult+10+hl('ult')*2);sfx(c?'crit':'hit');const p=foeXY();fx((c?'КРИТ ':'-')+fmt(d),p[0],p[1],c)}
-if(a=='spur'){if(n<F.cs)return;F.cs=n+4;const d=Math.floor(H.atk*3.2*(.9+Math.random()*.2));F.hp-=d;F.ult=Math.min(100,F.ult+15);sfx('crit');if(window.triggerBattleHit)window.triggerBattleHit('enemy');shake(7);const p=foeXY();fx('ШПОРА -'+fmt(d),p[0],p[1],1)}
-if(a=='blk'){if(n<F.cb)return;F.cb=n+3;F.blk=n+.9;sfx('blk');callout('🛡 Блок!')}
-if(a=='ult'){if(F.ult<100)return;F.ult=0;const d=Math.floor(H.atk*8);F.hp-=d;F.php=Math.min(F.pm,F.php+F.pm*.3);sfx('ult');shake(12);if(window.triggerBattleHit)window.triggerBattleHit('enemy');callout('🔊 ФОНК-УЛЬТА! -'+fmt(d))}
-chk()}
-function chk(){if(F.over)return;if(F.hp<=0){const l=F.L,fe=Math.ceil(6*Math.pow(1.12,l))*(F.E.b?3:1),adv=l==s.ar.lv,k=adv?1:.5,sm=Math.floor((P.tap*6*l+P.auto*15)*k),f2=Math.ceil(fe*k),xp=15+F.L*2;s.ar.fe+=f2;s.ar.wins=(s.ar.wins||0)+1;addSem(sm);gainXP(xp);if(adv)s.ar.lv++;F.over=1;F.win=1;F.res={fe:f2,sm,xp,adv};sfx('win');hapN('success');if(F.E.b){toast('👑 Босс повержен!')}calc();save()}else if(F.php<=0||(F.tl&&F.tl<=0)){F.over=1;F.win=0;F.res={time:F.php>0};sfx('lose');hapN('error');healStart()}}
-function arTick(dt){if(!F||F.over)return;const H=hero(),n=Date.now()/1000;F.et-=dt;if(F.tl)F.tl-=dt;
-if(F.et<=.8&&F.n%4==3&&!F.warn){F.warn=1;callout('⚠ ЗАМАХ! Жми БЛОК!');sfx('boss')}
-if(F.et<=0){F.et=F.E.iv;const heavy=F.n%4==3;F.n++;F.warn=0;let d=F.E.atk*(.85+Math.random()*.3)*(1-H.df)*(F.hp<F.E.mhp*.3?1.3:1);if(heavy)d*=2.2;
-if(n<F.blk){if(heavy){d=0;callout('🛡 Идеальный блок!');F.ult=Math.min(100,F.ult+25)}else d*=.2;sfx('blk')}else sfx(heavy?'ult':'dmg');
-F.php-=d;if(window.triggerBattleHit)window.triggerBattleHit('player');shake(heavy?9:4)}chk()}
-function arHTML(){return `<div class='pad'><div class='row'><b>⚔️ Арена · уровень <span id='al'></span></b><b style='margin-left:auto'>🪶 <span id='fe'></span></b></div>
-<div class='rpg-stage' id='rpgStage'><div class="bgl">${bgSvg(s.bg,'st')}</div>
-<div class='hud you'><div class='hname'>ТЫ</div><div class='bar'><i id='ph'></i></div><small id='pn'></small><div class='ko-timer' id='koT'></div></div>
-<div class='hud foe'><div class='hname' id='en'></div><div class='bar'><i id='eh' class='e'></i></div><small id='eh2'></small></div>
-<div class='bosst' id='bossT'></div><div class='callout' id='callout'></div>
-<div class='battle-scene' id='battle3d'></div><div class='resbox' id='resbox'></div></div>
-<div class='ctrls' id='ctrlFight'><button class='btn' id='bAtk' data-a='atk'>🗡 КЛЮВ</button><button class='btn' id='bBlk' data-a='blk'>🛡 БЛОК</button><button class='btn' id='bSpur' data-a='spur'>🦶 ШПОРА</button><button class='btn off' id='ubtn' data-a='ult'>🔊 УЛЬТА</button></div>
-<div id='ctrlLobby'><div class='elobby'><b id='lbN'></b><small id='lbI'></small></div><div class='row'><button class='btn' id='fbtn' data-a='fight'>⚔ В БОЙ</button><button class='btn off' data-a='farm'>🔁 Фарм прошлого (50%)</button></div><div class='heal' id='healBox'><b id='healT'></b><div class='row'><button class='btn' data-a='heal30' id='h30'></button><button class='btn off' data-a='healall' id='hall'></button></div></div></div>
-<b>🧬 Прокачка бойца за перья</b><div class='grid' style='padding:0'>${HU.map(u=>`<button class='card' data-a='hu' data-id='${u.id}' data-fe='${huc(u)}'><div class='top'><i>${u.i}</i><b>${u.n}</b></div><small>${u.d}</small><small>ур. ${hl(u.id)}</small><em>🪶 ${huc(u)}</em></button>`).join('')}</div><small>Каждый 5-й уровень — босс на время (30 сек). Замах врага отбивается блоком. Каждый пройденный уровень даёт +2% ко всему в кликере.</small></div>`}
-function arUI(){if(tab!='ar'||!$('#al'))return;const H=hero(),ph=!F?'lobby':F.over?'result':'fight',E=F?F.E:enemy(s.ar.lv),n=Date.now()/1000;
-$('#al').textContent=(F?F.L:s.ar.lv)+(E.b?' 👑':'');$('#fe').textContent=s.ar.fe;$('#en').textContent=E.n;$('#eh2').textContent=fmt(F?Math.max(0,F.hp):E.mhp)+' HP';
-$('#eh').style.width=(F?Math.max(0,F.hp)/E.mhp*100:100)+'%';$('#ph').style.width=(F?Math.max(0,F.php)/F.pm*100:100)+'%';$('#pn').textContent='⚔ '+fmt(H.atk)+'   ❤ '+fmt(F?Math.max(0,F.php):H.hp);
-$('#bossT').textContent=(F&&!F.over&&F.tl>0)?'⏱ '+Math.ceil(F.tl)+' с':(!F&&E.b?'⏱ 30 с':'');
-if(Date.now()-flogT>2600)flog='';$('#callout').textContent=flog;
-$('#ctrlFight').style.display=ph=='fight'?'grid':'none';$('#ctrlLobby').style.display=ph=='lobby'?'block':'none';
-if(ph=='fight'){$('#bBlk').textContent=n<F.cb?'🛡 БЛОК '+Math.ceil(F.cb-n)+'с':'🛡 БЛОК';$('#bSpur').textContent=n<F.cs?'🦶 ШПОРА '+Math.ceil(F.cs-n)+'с':'🦶 ШПОРА';$('#bBlk').classList.toggle('off',n<F.cb);$('#bSpur').classList.toggle('off',n<F.cs);$('#ubtn').classList.toggle('off',F.ult<100);$('#ubtn').textContent=F.ult>=100?'🔊 УЛЬТА!':'🔊 УЛЬТА '+(F.ult|0)+'%'}
-if(ph=='lobby'){const fe=Math.ceil(5*Math.pow(1.15,E.l))*(E.b?3:1);$('#lbN').textContent=(E.b?'👑 ':'')+E.n+' · ур. '+E.l;$('#lbI').textContent='❤ '+fmt(E.mhp)+'  ·  ⚔ ~'+fmt(E.atk)+'  ·  награда 🪶 '+fe+(E.b?'  ·  бой на время':'');const hh=hurtLeft()>0;$('#fbtn').classList.toggle('off',hh);$('#fbtn').textContent=hh?'🤕 Петух ранен':'⚔ В БОЙ'}
-const rb=$('#resbox');if(ph=='result'){const k=F.win+'|'+F.L;if(rb._k!==k){rb._k=k;rb.innerHTML=F.win?`<div class='rtitle win'>🏆 ПОБЕДА!</div><div class='rchips'><span>🪶 +${F.res.fe}</span><span>🌻 +${fmt(F.res.sm)}</span><span>⭐ +${F.res.xp} XP</span></div><button class='btn' data-a='next'>▶ Следующий соперник</button>`:`<div class='rtitle lose'>💫 ПОРАЖЕНИЕ</div><div class='rchips'><span>${F.res.time?'Время вышло':'Тебя склевали'}</span></div><small>Петух ранен, подлечи его или подожди.</small><button class='btn' data-a='next'>К лечению</button>`}rb.style.display='block'}else{rb.style.display='none';rb._k=''}
-paintBattle(E);applyKO();healUI();}
+function arAct(a){
+ au();const H=hero(),n=Date.now()/1000;
+ if(a=='next'){F=null;return}
+ if(a=='fight'||a=='farm'){
+  if(F&&!F.over)return;
+  if(hurtLeft()>0){toast('🤕 Петух ранен! Подлечи его');sfx('err');return}
+  const isFarm=a==='farm',L=isFarm?Math.max(1,s.ar.lv-1):s.ar.lv,E=enemy(L);
+  if(!isFarm&&E.b&&bossFarmDone()<5){
+   toast('🔒 Перед боссом нужно 5 побед на фарме уровня '+Math.max(1,s.ar.lv-1)+' · сейчас '+bossFarmDone()+'/5');
+   sfx('err');return;
+  }
+  F={E,L,farm:isFarm,hp:E.mhp,php:H.hp,pm:H.hp,ult:0,blk:0,ca:0,cb:0,cs:0,n:0,et:E.iv+.7,tl:E.b?45:0,over:0};
+  sfx(E.b?'boss':'horn');if(E.b)callout('👑 БОСС! У тебя 45 секунд');return
+ }
+ if(!F||F.over)return;
+ if(a=='atk'){
+  if(n<F.ca)return;F.ca=n+H.cd;
+  let d=H.atk*(.9+Math.random()*.2),c=Math.random()<H.cr;if(c)d*=1.9;d=Math.floor(d);
+  F.hp-=d;if(window.triggerBattleHit)window.triggerBattleHit('enemy');
+  F.ult=Math.min(100,F.ult+8+Math.min(4,he('ult')*.06));
+  sfx(c?'crit':'hit');const p=foeXY();fx((c?'КРИТ ':'-')+fmt(d),p[0],p[1],c)
+ }
+ if(a=='spur'){
+  if(n<F.cs)return;F.cs=n+4;
+  const d=Math.floor(H.atk*2.2*(.9+Math.random()*.2));F.hp-=d;F.ult=Math.min(100,F.ult+10);
+  sfx('crit');if(window.triggerBattleHit)window.triggerBattleHit('enemy');shake(7);const p=foeXY();fx('ШПОРА -'+fmt(d),p[0],p[1],1)
+ }
+ if(a=='blk'){if(n<F.cb)return;F.cb=n+3;F.blk=n+.9;sfx('blk');callout('🛡 Блок!')}
+ if(a=='ult'){
+  if(F.ult<100)return;F.ult=0;
+  const d=Math.floor(H.atk*6);F.hp-=d;F.php=Math.min(F.pm,F.php+F.pm*.15);
+  sfx('ult');shake(12);if(window.triggerBattleHit)window.triggerBattleHit('enemy');callout('🔊 ФОНК-УЛЬТА! -'+fmt(d)+' · +15% HP')
+ }
+ chk()
+}
+function chk(){
+ if(F.over)return;
+ if(F.hp<=0){
+  const l=F.L,adv=!F.farm&&l===s.ar.lv,k=adv?1:.5;
+  const fe=Math.ceil((8+l*1.8)*(F.E.b?2.5:1)),sm=Math.floor((P.tap*6*l+P.auto*15)*k),f2=Math.max(1,Math.floor(fe*k)),xp=Math.ceil((15+l*2)*k);
+  s.ar.fe+=f2;s.ar.wins=(s.ar.wins||0)+1;
+  if(F.farm&&s.ar.lv%5===0)addBossFarm();
+  addSem(sm);gainXP(xp);if(adv)s.ar.lv++;
+  F.over=1;F.win=1;F.res={fe:f2,sm,xp,adv,farm:F.farm,bossFarm:bossFarmDone()};
+  sfx('win');hapN('success');if(F.E.b)toast('👑 Босс повержен!');
+  calc();save()
+ }else if(F.php<=0||(F.tl&&F.tl<=0)){
+  F.over=1;F.win=0;F.res={time:F.php>0};sfx('lose');hapN('error');healStart()
+ }
+}
+function arTick(dt){
+ if(!F||F.over)return;
+ const H=hero(),n=Date.now()/1000;F.et-=dt;if(F.tl)F.tl-=dt;
+ if(F.et<=.8&&F.n%4===3&&!F.warn){F.warn=1;callout('⚠ ЗАМАХ! Жми БЛОК!');sfx('boss')}
+ if(F.et<=0){
+  F.et=F.E.iv;const heavy=F.n%4===3;F.n++;
+  let d=F.E.atk*(.9+Math.random()*.2)*(1-H.df)*(F.hp<F.E.mhp*.3?1.2:1);
+  if(heavy)d*=2;
+  if(n<F.blk){if(heavy){d=0;callout('🛡 Идеальный блок!');F.ult=Math.min(100,F.ult+20)}else d*=.2;sfx('blk')}
+  else sfx(heavy?'ult':'dmg');
+  F.php-=d;if(window.triggerBattleHit)window.triggerBattleHit('player');shake(heavy?9:4)
+ }
+ chk()
+}
+function arHTML(){
+ return `<div class='pad'><div class='row'><b>⚔️ Арена · уровень <span id="al"></span></b><b style='margin-left:auto'>🪶 <span id="fe"></span></b></div>
+ <div class='rpg-stage' id='rpgStage'><div class="bgl">${bgSvg(s.bg,'st')}</div>
+ <div class='hud you'><div class='hname'>ТЫ</div><div class='bar'><i id='ph'></i></div><small id='pn'></small><div class='ko-timer' id='koT'></div></div>
+ <div class='hud foe'><div class='hname' id='en'></div><div class='bar'><i id='eh' class='e'></i></div><small id='eh2'></small></div>
+ <div class='bosst' id='bossT'></div><div class='callout' id='callout'></div>
+ <div class='battle-scene' id='battle3d'></div><div class='resbox' id='resbox'></div></div>
+ <div class='ctrls' id='ctrlFight'><button class='btn' id='bAtk' data-a='atk'>🗡 КЛЮВ</button><button class='btn' id='bBlk' data-a='blk'>🛡 БЛОК</button><button class='btn' id='bSpur' data-a='spur'>🦶 ШПОРА</button><button class='btn off' id='ubtn' data-a='ult'>🔊 УЛЬТА</button></div>
+ <div id='ctrlLobby'><div class='elobby'><b id='lbN'></b><small id='lbI'></small></div><div class='row'><button class='btn' id='fbtn' data-a='fight'>⚔ В БОЙ</button><button class='btn off' id='farmBtn' data-a='farm'>🔁 Фарм прошлого (50%)</button></div><div class='heal' id='healBox'><b id='healT'></b><div class='row'><button class='btn' data-a='heal30' id='h30'></button><button class='btn off' data-a='healall' id='hall'></button></div></div></div>
+ <b>🧬 Прокачка бойца за перья</b><div class='grid' style='padding:0'>${HU.map(u=>`<button class='card' data-a='hu' data-id='${u.id}' data-fe='${huc(u)}' ${hl(u.id)>=huCap()?'disabled':''}><div class='top'><i>${u.i}</i><b>${u.n}</b></div><small>${u.d}</small><small>ур. ${hl(u.id)} / ${huCap()}</small><em>${hl(u.id)>=huCap()?'🔒 ЛИМИТ УРОВНЯ':'🪶 '+fmt(huc(u))}</em></button>`).join('')}</div>
+ <small>Перед каждым боссом нужно 5 побед на предыдущем уровне. Фарм даёт 50% награды. Блокируй тяжёлый замах, ульта лечит только 15% HP. Эффективность улучшений растёт вместе с уровнем арены.</small></div>`
+}
+function arUI(){
+ if(tab!='ar'||!$('#al'))return;
+ const H=hero(),ph=!F?'lobby':F.over?'result':'fight',E=F?F.E:enemy(s.ar.lv),n=Date.now()/1000;
+ $('#al').textContent=(F?F.L:s.ar.lv)+(E.b?' 👑':'');$('#fe').textContent=fmt(s.ar.fe);$('#en').textContent=E.n;
+ $('#eh2').textContent=fmt(F?Math.max(0,F.hp):E.mhp)+' HP';$('#eh').style.width=(F?Math.max(0,F.hp)/E.mhp*100:100)+'%';
+ $('#ph').style.width=(F?Math.max(0,F.php)/F.pm*100:100)+'%';$('#pn').textContent='⚔ '+fmt(H.atk)+'   ❤ '+fmt(F?Math.max(0,F.php):H.hp);
+ $('#bossT').textContent=(F&&!F.over&&F.tl>0)?'⏱ '+Math.ceil(F.tl)+' с':(!F&&E.b?'⏱ 45 с':'');
+ if(Date.now()-flogT>2600)flog='';$('#callout').textContent=flog;
+ $('#ctrlFight').style.display=ph=='fight'?'grid':'none';$('#ctrlLobby').style.display=ph=='lobby'?'block':'none';
+ if(ph=='fight'){
+  $('#bBlk').textContent=n<F.cb?'🛡 БЛОК '+Math.ceil(F.cb-n)+'с':'🛡 БЛОК';$('#bSpur').textContent=n<F.cs?'🦶 ШПОРА '+Math.ceil(F.cs-n)+'с':'🦶 ШПОРА';
+  $('#bBlk').classList.toggle('off',n<F.cb);$('#bSpur').classList.toggle('off',n<F.cs);
+  $('#ubtn').classList.toggle('off',F.ult<100);$('#ubtn').textContent=F.ult>=100?'🔊 УЛЬТА!':'🔊 УЛЬТА '+(F.ult|0)+'%'
+ }
+ if(ph=='lobby'){
+  const fe=Math.ceil((8+E.l*1.8)*(E.b?2.5:1)),hh=hurtLeft()>0,locked=E.b&&bossFarmDone()<5;
+  const prep=E.b?' · подготовка к боссу: '+bossFarmDone()+'/5 побед на ур. '+Math.max(1,E.l-1):'';
+  $('#lbN').textContent=(E.b?'👑 ':'')+E.n+' · ур. '+E.l;
+  $('#lbI').textContent='❤ '+fmt(E.mhp)+'  ·  ⚔ ~'+fmt(E.atk)+'  ·  награда 🪶 '+fmt(fe)+prep;
+  $('#fbtn').classList.toggle('off',hh||locked);
+  $('#fbtn').textContent=hh?'🤕 Петух ранен':locked?'🔒 ПОДГОТОВЬСЯ К БОССУ':'⚔ В БОЙ';
+  const fb=$('#farmBtn');fb.textContent='🔁 Фарм ур. '+Math.max(1,s.ar.lv-1)+' · 50%'+(E.b?' · '+bossFarmDone()+'/5':'');
+ }
+ const rb=$('#resbox');
+ if(ph=='result'){
+  const k=F.win+'|'+F.L+'|'+!!F.farm+'|'+(F.res&&F.res.bossFarm);
+  if(rb._k!==k){
+   rb._k=k;
+   rb.innerHTML=F.win
+    ?`<div class='rtitle win'>🏆 ПОБЕДА!</div><div class='rchips'><span>🪶 +${F.res.fe}</span><span>🌻 +${fmt(F.res.sm)}</span><span>⭐ +${F.res.xp} XP</span></div>${F.farm?`<small>Фарм прошлого уровня · 50% награды${F.res.bossFarm!=null?' · подготовка к боссу: '+F.res.bossFarm+'/5':''}</small>`:''}<button class='btn' data-a='next'>ДАЛЬШЕ</button>`
+    :`<div class='rtitle lose'>😵 ПОРАЖЕНИЕ</div><p>${F.res&&F.res.time?'Время босса вышло.':'Петух выбыл из боя.'}</p><small>Отдохни или вылечи петуха перед следующим боем.</small><button class='btn' data-a='next'>ПОНЯЛ</button>`;
+  }
+ }else rb._k='';
+ paintBattle(E);applyKO();healUI()
+}
 
 function phonk(x,b,t){if(x==0||x==6||x==10){tone(150,'sine',t,.14,.8,40,mg);tone(ROOT[b]/2,'sine',t,.55,.8,ROOT[b]/4,mg)}if(x==4||x==12)noise(t,.12,.4,1800,'bandpass',0,mg);if(x%2==0||x%4==3)noise(t,.03,.08,9000,'highpass',0,mg);if([0,3,6,10,11,14].includes(x)){tone(562,'square',t,.12,.08,0,mg);tone(845,'square',t,.12,.08,0,mg)}if(x==0||x==8)tone(fq(CH[b][3]+12),'sawtooth',t,.35,.08,0,mg)}
 /* ===== v10: NAV, BACKGROUNDS, HEAL, MINI-GAMES ===== */
@@ -882,7 +1001,7 @@ function bgHTML(){return '<div class="grid">'+BGS.map(b=>{const own=s.bgs[b.id];
 const hurtLeft=()=>Math.max(0,(s.ar.hurt||0)-Date.now());
 const healCost=sec=>Math.ceil(sec*(30+s.ar.lv*20)*(1+s.level*.05));
 const mmss=x=>{x=Math.ceil(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
-function healStart(){s.ar.hurt=Date.now()+Math.min(600,60+20*s.ar.lv)*1000;save()}
+function healStart(){s.ar.hurt=Date.now()+Math.min(300,45+5*s.ar.lv)*1000;save()}
 function healAct(a){const left=hurtLeft()/1000;if(left<=0)return;const sec=a=='healall'?left:Math.min(60,left),c=healCost(sec);if(s.sem<c){sfx('err');toast('Не хватает семечек');return}s.sem-=c;s.ar.hurt-=sec*1000;if(hurtLeft()<=0){s.ar.hurt=0;toast('💪 Петух здоров!')}sfx('heal');save()}
 let koWho=null,youStageV=0,foeStageV=0;
 function headPct(st,fl){let hx=200,hy=72,hr=40;if(st<5){const g=GEO[st];hx=g.hx;hy=g.hy;hr=g.hr}return[(fl?440-hx:hx)/4.4,(hy-hr*1.9)/3.65]}
