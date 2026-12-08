@@ -515,7 +515,7 @@ const AC_=[
 {id:'a8',n:'Адидасный',d:'25 уровень Адидаса',f:s=>(s.items.adi||0)>=25},
 {id:'a9',n:'Феникс',d:'Первое перерождение',f:s=>s.reb>=1},{id:'c1',n:'Коллекционер',d:'10 скинов',f:s=>Object.keys(s.sk).length>=10},{id:'c2',n:'Стилист',d:'10 вещей одежды',f:s=>Object.keys(s.gear).length>=10},{id:'c3',n:'Хозяин курятника',d:'10 видов предметов в магазине',f:s=>Object.keys(s.items).filter(k=>s.items[k]>0).length>=10},{id:'b1',n:'Боец',d:'Дойти до 6 уровня арены',f:s=>s.ar.lv>=6},{id:'b2',n:'Убийца боссов',d:'Дойти до 11 уровня арены',f:s=>s.ar.lv>=11}];
 /* ручки темпа игры: PRICE_K — множитель всех цен, XPK — множитель опыта на уровень. Игра слишком лёгкая: увеличь, слишком тяжёлая: уменьши */
-const PRICE_K=5,XPK=1.7;
+const PRICE_K=4,XPK=1.4;
 const EGGB=.5,RB0=1e12,ECO_V=4;   // ECO_V — номер сезона: меньше этого числа в сохранении = старый сезон, прогресс обнуляется (вайп)
 const defaults={ar:{lv:1,fe:0,up:{},hurt:0},daily:{d:'',st:0},bg:'farm',bgs:{farm:1},boosts:{},pas:{},ludo:{net:0,peak:0,games:0,wins:0,big:0,pend:0},sem:0,ev:0,tot:0,run:0,taps:0,gold:0,items:{},sk:{def:1},skin:'def',eggs:0,reb:0,ach:{},track:'phonk',vol:.7,sfx:true,last:Date.now(),level:1,xp:0,gear:{},equipped:{}};
 let s={...defaults};
