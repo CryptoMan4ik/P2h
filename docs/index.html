@@ -270,6 +270,14 @@ body{background:linear-gradient(180deg,#2b1d13,#120b07)!important;font-family:Nu
 .elobby{padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.07);margin-bottom:10px}.elobby b{display:block;font-size:17px}.elobby small{color:#d6b98f}
 #ctrlLobby .row .btn{flex:1}
 .resbox{display:none;position:absolute;left:14px;right:14px;top:34%;z-index:7;padding:14px;border-radius:20px;text-align:center;background:rgba(28,18,10,.9);border:1px solid rgba(255,206,130,.45)}
+/* Arena result: expand stage to the full result card height instead of clipping it */
+.rpg-stage.result-mode{height:auto!important;min-height:270px;overflow:visible!important;box-sizing:border-box;padding:156px 14px 16px;display:flex;align-items:flex-start}
+.rpg-stage.result-mode .battle-scene{position:absolute;inset:0;height:100%;min-height:270px}
+.rpg-stage.result-mode .resbox{position:relative;top:auto;left:auto;right:auto;bottom:auto;z-index:8;display:block;width:100%;margin:0;box-sizing:border-box;max-height:none;overflow:visible;padding:18px 14px 16px}
+.rpg-stage.result-mode .resbox .btn{width:100%;min-height:52px;margin-top:12px;white-space:normal}
+.rpg-stage.result-mode .resbox p{margin:10px 0;line-height:1.45}
+.rpg-stage.result-mode .resbox small{display:block;line-height:1.45;margin:8px 0}
+
 .rtitle{font-size:26px;font-weight:900}.rtitle.win{color:#c6ff3d}.rtitle.lose{color:#ff8a7a}.rchips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 10px}.rchips span{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.12);font-weight:800;font-size:13px}
 .battle-label,.battle-vs{display:none!important}
 
@@ -969,6 +977,8 @@ function arUI(){
     :'Следующий босс: уровень '+nextBoss+' (ещё '+remain+' уровн.). Лимит улучшений: '+huCap()+' рангов · следующий ранг откроется на уровне '+nextRank+'.';
   }
  }
+ const stage=$('#rpgStage');
+ if(stage)stage.classList.toggle('result-mode',ph==='result');
  const rb=$('#resbox');
  if(rb)rb.style.display=ph=='result'?'block':'none';
  if(ph=='result'){
