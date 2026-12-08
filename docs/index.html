@@ -335,11 +335,11 @@ html[data-theme=winter] #snow,html[data-theme=winter] #garland{display:block}
 .upg-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:68%;pointer-events:none}
 .upg-value{font:900 clamp(38px,11vw,54px)/1 'Handjet',monospace;color:#d4ff55;text-shadow:0 0 24px #baff4c55;transition:color .25s,transform .25s}
 .upg-sub{font-size:15px;color:#c0b58e;margin-top:9px;letter-spacing:.06em}
-.upg-pointer{position:absolute;left:50%;top:50%;width:5px;height:44%;border-radius:8px;background:linear-gradient(to top,#ff8b23,#fff3a0);box-shadow:0 0 15px #ffc22c;transform-origin:50% 100%;transition:transform 1s cubic-bezier(.16,.78,.18,1);z-index:2}
+.upg-pointer{position:absolute;left:50%;top:50%;width:5px;height:44%;border-radius:8px;background:linear-gradient(to top,#ff8b23,#fff3a0);box-shadow:0 0 15px #ffc22c;transform-origin:50% 100%;transition:transform 3.7s cubic-bezier(.08,.78,.12,1);z-index:2}
 .upg-pointer:before{content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:13px solid #ffe46a;filter:drop-shadow(0 0 5px #ffc22c)}
 .upg-hint{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#aaa1b7;font-size:14px;margin:4px 2px 10px}
 .upg-hint b{color:#f5dc8c;font-size:17px}
-.upg-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0}
+.upg-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0}.upg-chances{grid-template-columns:repeat(4,minmax(0,1fr))}
 .upg-controls .btn{min-width:0;min-height:48px;padding:10px 4px;border-radius:14px;font-size:18px;font-weight:900;color:#eee!important;border:1px solid #ffffff20;background:linear-gradient(180deg,#292631,#17151e)!important;box-shadow:0 4px 0 #09080d,inset 0 1px #ffffff18;transition:transform .18s,border-color .2s,box-shadow .2s}
 .upg-controls .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #09080d}
 .upg-controls .btn.sel{color:#fff3a6!important;border-color:#ffd34c;background:linear-gradient(180deg,#6e591b,#33280d)!important;box-shadow:0 4px 0 #171107,0 0 18px #ffcf3930,inset 0 1px #fff8}
@@ -1001,7 +1001,7 @@ function ludoGame(){
   </div>
   <div class="upg-hint"><span>РИСК</span><b>Выплата x${m.toFixed(2)}</b><span>УДАЧА</span></div>
   <div class="upg-controls">${[2,5,10].map(v=>`<button class="btn ${Math.abs(c-100/v)<.01?'sel':''}" data-a="lg:umult" data-id="${v}">x${v}</button>`).join('')}</div>
-  <div class="upg-controls">${[30,50,70,75].map(v=>`<button class="btn ${c==v?'sel':''}" data-a="lg:chance" data-id="${v}">${v}%</button>`).join('')}</div>
+  <div class="upg-controls upg-chances">${[30,50,70,75].map(v=>`<button class="btn ${c==v?'sel':''}" data-a="lg:chance" data-id="${v}">${v}%</button>`).join('')}</div>
   <button class="btn upg-random" data-a="lg:urandom">⤨ СЛУЧАЙНЫЙ ШАНС</button>
   <button class="btn upg-main" data-a="lg:upgrade" ${!lBet||lBusy||lBet>s.sem?'disabled':''}>⌃ UPGRADE</button>
   <div class="upg-result" id="upgResult">При успехе вернётся 🌻 ${fmt(lBet*m)} · при неудаче ставка сгорит</div></div>`;
@@ -1026,29 +1026,43 @@ function cashCoin(){const c=LS.coin;if(!c||c.w<1)return 0;LS.coin=null;const pay
 function cashMines(){const m=LS.mines;if(!m||m.over)return 0;m.over=2;const mul=minesMul(m.k,m.open.length);ludoOut(m.bet,m.bet*mul,'Забрал x'+mul.toFixed(2));return Math.floor(m.bet*mul)}
 function ludoLeave(){if(lBusy)return;let g=0;if(LS.coin&&LS.coin.w>0)g=cashCoin();if(LS.mines&&!LS.mines.over){g=cashMines();LS.mines=null}if(g>0){toast('💰 Лудо: игра закрыта, забрал '+fmt(g)+' 🌻');ui()}}
 function ludoAct(a,id){au();
+ const canBet=()=>{if(!(LS.coin||(LS.mines&&!LS.mines.over)))lBet=curBet();return lBet>=1&&lBet<=s.sem};
  if(a=='game'){if(lBusy)return;LG=id;lRes='';render();return}
  if(a=='bet'){if(LS.coin||(LS.mines&&!LS.mines.over))return;lPct=LPCT.includes(+id)?+id:10;lBet=curBet();render();return}
  if(a=='umult'){const m=[2,5,10].includes(+id)?+id:2;lUpgrade.mult=m;lUpgrade.chance=100/m;render();return}
  if(a=='chance'){const c=[30,50,70,75].includes(+id)?+id:50;lUpgrade.chance=c;lUpgrade.mult=100/c;render();return}
  if(a=='urandom'){const c=[10,20,30,50,70,75][Math.floor(rnd()*6)];lUpgrade.chance=c;lUpgrade.mult=100/c;render();return}
  if(a=='upgrade'){
+  if(lBusy)return;
   if(!canBet()){sfx('err');return}
-  const bet=lBet,chance=lUpgrade.chance,mult=lUpgrade.mult,win=rnd()*100<chance;
-  s.sem-=bet;lBusy=1;lRes='';ui();
+  const bet=lBet,chance=lUpgrade.chance,mult=lUpgrade.mult;
+  const roll=rnd()*100,win=roll<chance;
+  const stopAngle=roll*3.6;
+  s.sem-=bet;lBusy=1;lRes='';ui();save();
   const wrap=$('#upgWrap'),val=$('#upgValue'),res=$('#upgResult'),pointer=$('#upgPointer');
   if(wrap)wrap.classList.add('rolling');
-  if(res)res.textContent='Проверяем шанс…';
-  let ticks=0;const timer=setInterval(()=>{ticks++;const live=Math.random()*100;if(val)val.textContent=live.toFixed(2)+'%';if(pointer)pointer.style.transform=`translate(-50%,-100%) rotate(${live*3.6}deg)`;if(ticks>=18){
-   clearInterval(timer);if(val)val.textContent=chance.toFixed(2)+'%';if(pointer)pointer.style.transform=`translate(-50%,-100%) rotate(${chance*3.6}deg)`;
+  if(res)res.textContent='Стрелка вращается…';
+  if(pointer){
+   pointer.style.transition='none';
+   pointer.style.transform='translate(-50%,-100%) rotate(0deg)';
+   pointer.getBoundingClientRect();
+   pointer.style.transition='transform 3.7s cubic-bezier(.08,.78,.12,1)';
+   requestAnimationFrame(()=>{pointer.style.transform=`translate(-50%,-100%) rotate(${(5*360)+stopAngle}deg)`});
+  }
+  const spinDuration=3800;
+  setTimeout(()=>{
+   if(val)val.textContent=chance.toFixed(2)+'%';
+   if(pointer)pointer.style.transform=`translate(-50%,-100%) rotate(${stopAngle}deg)`;
    if(wrap){wrap.classList.remove('rolling');wrap.classList.add(win?'win':'lose')}
-   const payout=win?bet*mult:0;
-   ludoOut(bet,payout,win?'Апгрейд успешен · x'+mult:'Апгрейд не удался');
-   if(res)res.textContent=win?'УСПЕХ! Получено 🌻 '+fmt(payout):'Неудача. Ставка потеряна';
-   setTimeout(ludoDone,750);
-  }},85);return
+   const payout=win?Math.floor(bet*mult):0;
+   ludoOut(bet,payout,win?'Апгрейд успешен · x'+mult.toFixed(2):'Апгрейд не удался');
+   if(res)res.textContent=win?'УСПЕХ! Получено 🌻 '+fmt(payout):'НЕУДАЧА. Ставка потеряна';
+   sfx(win?'win':'lose');
+   setTimeout(ludoDone,900);
+  },spinDuration);
+  return
  }
  if(lBusy)return;
- const canBet=()=>{if(!(LS.coin||(LS.mines&&!LS.mines.over)))lBet=curBet();return lBet>=1&&lBet<=s.sem};
  if(a=='color'){lColor=id=='g'||id=='b'?id:'r';render();return}
  if(a=='mk'){lMines=[2,3,5].includes(+id)?+id:3;render();return}
  if(a=='spin'){if(!canBet()){sfx('err');return}const bet=lBet,f=[slotPick(),slotPick(),slotPick()];s.sem-=bet;lBusy=1;lRes='';ui();
