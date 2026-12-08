@@ -75,7 +75,7 @@ function rating(u){return Math.round(250*Math.log10(1+u.tot)+40*u.level+80*u.arl
 function validate(sn,prev,now){
  if(!sn||typeof sn!=='object'||sn.v!==1)bad('format');
  if(!(Number.isInteger(sn.ev)&&sn.ev>=MIN_EV))bad('old season');
- const tot=num(sn.tot,0,1e22,'tot'),level=int(sn.level,1,300,'level'),taps=int(sn.taps,0,3e9,'taps'),arlv=int(sn.arLv,1,500,'arLv'),wins=int(sn.wins,0,1e6,'wins'),
+ const tot=num(sn.tot,0,1e22,'tot'),level=int(sn.level,1,300,'level'),taps=int(sn.taps,0,3e9,'taps'),arlv=int(sn.arLv,1,10000,'arLv'),wins=int(sn.wins,0,1e6,'wins'),
   jump=Math.min(5000,int(sn.jump,0,1e9,'jump')),egg=Math.min(800,int(sn.egg,0,1e9,'egg')),plays=int(sn.plays,0,1e6,'plays'),eggs=int(sn.eggs,0,1e5,'eggs'),achN=int(sn.ach,0,200,'ach');
  if(!sn.items||typeof sn.items!=='object'||Array.isArray(sn.items))bad('items');
  let spent=0;const items={};

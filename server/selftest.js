@@ -41,4 +41,7 @@ ready().then(()=>server.listen(0,async()=>{const base='http://127.0.0.1:'+server
  const big=await fetch(base+'/api/sync',{method:'POST',headers:{Authorization:'tma '+ia},body:'x'.repeat(20000)}).then(r=>r.status).catch(()=>0);t('слишком большое тело отклонено',big!==200);
  const pre=await fetch(base+'/api/top?board=total',{method:'OPTIONS',headers:{Origin:'https://game.example'}});t('CORS: разрешён только наш домен',pre.headers.get('access-control-allow-origin')==='https://game.example');
  const pre2=await fetch(base+'/api/top?board=total',{method:'OPTIONS',headers:{Origin:'https://evil.example'}});t('CORS: чужой домен не разрешён',!pre2.headers.get('access-control-allow-origin'));
+
+ await new Promise(r=>setTimeout(r,450));
+ r=await call('/api/sync',{method:'POST',init:ic,body:snap({tot:2e6,level:5,taps:3000,arLv:938,wins:1000})});t('арена выше 500 уровня синхронизируется -> 200',r.s===200);
  console.log(`\n${ok} ok, ${fail} fail`);process.exit(fail?1:0)}));
