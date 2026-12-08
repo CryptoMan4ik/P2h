@@ -352,6 +352,11 @@ html[data-theme=winter] #snow,html[data-theme=winter] #garland{display:block}
 .upg-wrap.rolling .upg-progress{filter:drop-shadow(0 0 10px #ffd23c)}.upg-wrap.rolling .upg-pointer{filter:drop-shadow(0 0 8px #ffd23c)}
 @keyframes upgPulse{50%{box-shadow:0 18px 48px #0009,0 0 30px #caff4c35}}.upg-wrap.win{animation:upgPulse .7s ease}
 @media(prefers-reduced-motion:reduce){.upg-progress,.upg-pointer,.upg-controls .btn,.upg-value{transition:none}.upg-wrap.win{animation:none}}
+
+.arena-guide{margin:10px 0 14px;padding:11px 13px;border:1px solid rgba(255,211,91,.28);border-radius:14px;background:linear-gradient(135deg,rgba(255,196,45,.11),rgba(255,255,255,.035));color:#f3dfaa;font-size:13px;line-height:1.45;font-weight:700}
+#resbox{box-shadow:0 12px 35px #0009;backdrop-filter:blur(8px)}
+#resbox .btn{width:100%;margin-top:10px}
+#farmBtn:disabled,#fbtn:disabled{opacity:.42;filter:grayscale(.45)}
 </style><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet"><script src="https://telegram.org/js/telegram-web-app.js"></script></head><body>
 <div class="app" id="app">
 <div class="hd"><h1>🐓 ФОНК-ПЕТУХ 2077</h1></div>
@@ -827,7 +832,7 @@ const HU=[
 const EN=[['🐓','Петух-гопник'],['🐓','Петух в Адидасе'],['🐓','Петух-качок'],['🐓','Петух-рэпер'],['🐓','Молодой задиристый петух'],['🐓','Чёрный петух с района'],['🐓','Петух-боксёр'],['🐓','Рыжий охранник'],['🐓','Петух-бизнесмен'],['🐓','Главный на районе']];
 const BO=[['🐓','Босс Авторитет'],['🐓','Босс Главарь Адидаса'],['🐓','Босс Петух-олигарх'],['🐓','Босс Пернатый качок'],['🐓','Король курятника']];
 const hl=id=>s.ar.up[id]||0;
-const huCap=()=>3+Math.floor(Math.max(0,s.ar.lv-1)*.07);
+const huCap=()=>3+Math.floor(Math.max(0,s.ar.lv-1)/10);
 const he=id=>Math.min(hl(id),huCap());
 const huc=u=>Math.floor(u.b*Math.pow(u.m,hl(u.id)));
 const arenaScale=L=>{const x=Math.max(0,L-1);return 1+.035*x+.00018*x*x};
@@ -851,8 +856,8 @@ function addBossFarm(){
 function enemy(l){
  const b=l%5===0,e=b?BO[(l/5-1)%BO.length]:EN[(l-1)%EN.length];
  const kf=1+Math.log10(1+s.tot)*.1,g=arenaScale(l),u=refU(l);
- const ra=(8+3*u)*kf*g,rh=(80+30*u)*kf*g,hn=12+Math.min(10,l*.12);
- return{l,e:e[0],n:e[1],b,mhp:Math.floor(ra*hn*(b?2.7:1)),atk:.095*rh*(b?1.45:1),iv:b?1.45:1.55}
+ const ra=(8+3*u)*kf*g,rh=(80+30*u)*kf*g,hn=22+Math.min(18,l*.14);
+ return{l,e:e[0],n:e[1],b,mhp:Math.floor(ra*hn*(b?3.4:1)),atk:.14*rh*(b?1.55:1),iv:b?1.9:1.55}
 }
 let flog='',flogT=0;const callout=m=>{flog=m;flogT=Date.now()};
 function foeXY(){const e=document.querySelector('.bt-foe')||$('#battle3d');const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.3]}
@@ -911,7 +916,7 @@ function arTick(dt){
  const H=hero(),n=Date.now()/1000;F.et-=dt;if(F.tl)F.tl-=dt;
  if(F.et<=.8&&F.n%4===3&&!F.warn){F.warn=1;callout('⚠ ЗАМАХ! Жми БЛОК!');sfx('boss')}
  if(F.et<=0){
-  F.et=F.E.iv;const heavy=F.n%4===3;F.n++;
+  F.et=F.E.iv;const heavy=F.n%4===3;F.n++;F.warn=0;
   let d=F.E.atk*(.9+Math.random()*.2)*(1-H.df)*(F.hp<F.E.mhp*.3?1.2:1);
   if(heavy)d*=2;
   if(n<F.blk){if(heavy){d=0;callout('🛡 Идеальный блок!');F.ult=Math.min(100,F.ult+20)}else d*=.2;sfx('blk')}
@@ -922,6 +927,7 @@ function arTick(dt){
 }
 function arHTML(){
  return `<div class='pad'><div class='row'><b>⚔️ Арена · уровень <span id="al"></span></b><b style='margin-left:auto'>🪶 <span id="fe"></span></b></div>
+ <div class='arena-guide' id='arenaGuide'></div>
  <div class='rpg-stage' id='rpgStage'><div class="bgl">${bgSvg(s.bg,'st')}</div>
  <div class='hud you'><div class='hname'>ТЫ</div><div class='bar'><i id='ph'></i></div><small id='pn'></small><div class='ko-timer' id='koT'></div></div>
  <div class='hud foe'><div class='hname' id='en'></div><div class='bar'><i id='eh' class='e'></i></div><small id='eh2'></small></div>
@@ -929,8 +935,8 @@ function arHTML(){
  <div class='battle-scene' id='battle3d'></div><div class='resbox' id='resbox'></div></div>
  <div class='ctrls' id='ctrlFight'><button class='btn' id='bAtk' data-a='atk'>🗡 КЛЮВ</button><button class='btn' id='bBlk' data-a='blk'>🛡 БЛОК</button><button class='btn' id='bSpur' data-a='spur'>🦶 ШПОРА</button><button class='btn off' id='ubtn' data-a='ult'>🔊 УЛЬТА</button></div>
  <div id='ctrlLobby'><div class='elobby'><b id='lbN'></b><small id='lbI'></small></div><div class='row'><button class='btn' id='fbtn' data-a='fight'>⚔ В БОЙ</button><button class='btn off' id='farmBtn' data-a='farm'>🔁 Фарм прошлого (50%)</button></div><div class='heal' id='healBox'><b id='healT'></b><div class='row'><button class='btn' data-a='heal30' id='h30'></button><button class='btn off' data-a='healall' id='hall'></button></div></div></div>
- <b>🧬 Прокачка бойца за перья</b><div class='grid' style='padding:0'>${HU.map(u=>`<button class='card' data-a='hu' data-id='${u.id}' data-fe='${huc(u)}' ${hl(u.id)>=huCap()?'disabled':''}><div class='top'><i>${u.i}</i><b>${u.n}</b></div><small>${u.d}</small><small>ур. ${hl(u.id)} / ${huCap()}</small><em>${hl(u.id)>=huCap()?'🔒 ЛИМИТ УРОВНЯ':'🪶 '+fmt(huc(u))}</em></button>`).join('')}</div>
- <small>Перед каждым боссом нужно 5 побед на предыдущем уровне. Фарм даёт 50% награды. Блокируй тяжёлый замах, ульта лечит только 15% HP. Эффективность улучшений растёт вместе с уровнем арены.</small></div>`
+ <b>🧬 Прокачка бойца за перья</b><div class='grid' style='padding:0'>${HU.map(u=>`<button class='card' data-a='hu' data-id='${u.id}' data-fe='${huc(u)}' ${hl(u.id)>=huCap()?'disabled':''}><div class='top'><i>${u.i}</i><b>${u.n}</b></div><small>${u.d}</small><small>Ранг ${hl(u.id)} из ${huCap()}</small><em>${hl(u.id)>=huCap()?'🔒 РАНГ ЗАКРЫТ':'🪶 '+fmt(huc(u))}</em></button>`).join('')}</div>
+ <small>🔓 Лимит ранга растёт на +1 каждые 10 уровней арены. Следующий ранг откроется на уровне ${((Math.floor((s.ar.lv-1)/10)+1)*10)+1}. Каждый 5-й уровень — босс: перед ним одержи 5 побед на предыдущем уровне. Фарм даёт 50% награды. Тяжёлый удар отмечается предупреждением — блокируй его вовремя. Ульта лечит 15% HP.</small></div>`
 }
 function arUI(){
  if(tab!='ar'||!$('#al'))return;
@@ -951,18 +957,27 @@ function arUI(){
   const prep=E.b?' · подготовка к боссу: '+bossFarmDone()+'/5 побед на ур. '+Math.max(1,E.l-1):'';
   $('#lbN').textContent=(E.b?'👑 ':'')+E.n+' · ур. '+E.l;
   $('#lbI').textContent='❤ '+fmt(E.mhp)+'  ·  ⚔ ~'+fmt(E.atk)+'  ·  награда 🪶 '+fmt(fe)+prep;
-  $('#fbtn').classList.toggle('off',hh||locked);
-  $('#fbtn').textContent=hh?'🤕 Петух ранен':locked?'🔒 ПОДГОТОВЬСЯ К БОССУ':'⚔ В БОЙ';
-  const fb=$('#farmBtn');fb.textContent='🔁 Фарм ур. '+Math.max(1,s.ar.lv-1)+' · 50%'+(E.b?' · '+bossFarmDone()+'/5':'');
+  $('#fbtn').classList.toggle('off',hh||locked);$('#fbtn').disabled=hh||locked;
+  $('#fbtn').textContent=hh?'🤕 Петух ранен':locked?'🔒 НУЖНО 5 ПОБЕД':'⚔ В БОЙ';
+  const fb=$('#farmBtn');fb.textContent=E.b?'🌾 ФАРМИТЬ ПРЕДЫДУЩИЙ · '+bossFarmDone()+'/5':'🔁 Фарм ур. '+Math.max(1,s.ar.lv-1)+' · 50%';
+  fb.disabled=hh;
+  const guide=$('#arenaGuide');
+  if(guide){
+   const nextBoss=Math.ceil(s.ar.lv/5)*5,remain=nextBoss-s.ar.lv,nextRank=((Math.floor((s.ar.lv-1)/10)+1)*10)+1;
+   guide.textContent=E.b
+    ?'👑 БОСС · Для входа победи врага предыдущего уровня 5 раз: '+bossFarmDone()+'/5. Нажимай «Фармить предыдущий».'
+    :'Следующий босс: уровень '+nextBoss+' (ещё '+remain+' уровн.). Лимит улучшений: '+huCap()+' рангов · следующий ранг откроется на уровне '+nextRank+'.';
+  }
  }
  const rb=$('#resbox');
+ if(rb)rb.style.display=ph=='result'?'block':'none';
  if(ph=='result'){
   const k=F.win+'|'+F.L+'|'+!!F.farm+'|'+(F.res&&F.res.bossFarm);
   if(rb._k!==k){
    rb._k=k;
    rb.innerHTML=F.win
-    ?`<div class='rtitle win'>🏆 ПОБЕДА!</div><div class='rchips'><span>🪶 +${F.res.fe}</span><span>🌻 +${fmt(F.res.sm)}</span><span>⭐ +${F.res.xp} XP</span></div>${F.farm?`<small>Фарм прошлого уровня · 50% награды${F.res.bossFarm!=null?' · подготовка к боссу: '+F.res.bossFarm+'/5':''}</small>`:''}<button class='btn' data-a='next'>ДАЛЬШЕ</button>`
-    :`<div class='rtitle lose'>😵 ПОРАЖЕНИЕ</div><p>${F.res&&F.res.time?'Время босса вышло.':'Петух выбыл из боя.'}</p><small>Отдохни или вылечи петуха перед следующим боем.</small><button class='btn' data-a='next'>ПОНЯЛ</button>`;
+    ?`<div class='rtitle win'>${F.E.b?'👑 БОСС ПОВЕРЖЕН!':'🏆 ПОБЕДА!'}</div><div class='rchips'><span>🪶 +${fmt(F.res.fe)}</span><span>🌻 +${fmt(F.res.sm)}</span><span>⭐ +${fmt(F.res.xp)} XP</span></div>${F.farm?`<small>Фарм предыдущего уровня · подготовка к боссу: ${F.res.bossFarm||0}/5</small>`:`<small>Открыт уровень ${s.ar.lv}. ${s.ar.lv%5===0?'Впереди боссовый этап.':'Продолжай продвижение.'}</small>`}<button class='btn' data-a='next'>${F.farm?'↩ К ПОДГОТОВКЕ':'▶ ПРОДОЛЖИТЬ · УРОВЕНЬ '+s.ar.lv}</button>`
+    :`<div class='rtitle lose'>😵 ПОРАЖЕНИЕ</div><p>${F.res&&F.res.time?'Время босса вышло.':'Петух выбыл из боя.'}</p><small>Вернись в меню арены: можно вылечиться или пройти предыдущий уровень.</small><button class='btn' data-a='next'>↩ ВЕРНУТЬСЯ В АРЕНУ</button>`;
   }
  }else rb._k='';
  paintBattle(E);applyKO();healUI()
@@ -1001,7 +1016,7 @@ function bgHTML(){return '<div class="grid">'+BGS.map(b=>{const own=s.bgs[b.id];
 const hurtLeft=()=>Math.max(0,(s.ar.hurt||0)-Date.now());
 const healCost=sec=>Math.ceil(sec*(30+s.ar.lv*20)*(1+s.level*.05));
 const mmss=x=>{x=Math.ceil(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
-function healStart(){s.ar.hurt=Date.now()+Math.min(300,45+5*s.ar.lv)*1000;save()}
+function healStart(){s.ar.hurt=Date.now()+Math.min(60,25+.35*s.ar.lv)*1000;save()}
 function healAct(a){const left=hurtLeft()/1000;if(left<=0)return;const sec=a=='healall'?left:Math.min(60,left),c=healCost(sec);if(s.sem<c){sfx('err');toast('Не хватает семечек');return}s.sem-=c;s.ar.hurt-=sec*1000;if(hurtLeft()<=0){s.ar.hurt=0;toast('💪 Петух здоров!')}sfx('heal');save()}
 let koWho=null,youStageV=0,foeStageV=0;
 function headPct(st,fl){let hx=200,hy=72,hr=40;if(st<5){const g=GEO[st];hx=g.hx;hy=g.hy;hr=g.hr}return[(fl?440-hx:hx)/4.4,(hy-hr*1.9)/3.65]}
